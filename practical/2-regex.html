@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>عملي 2: التعابير المنتظمة والغموض</title>
+<meta name="description" content="معاني الرموز في التعابير المنتظمة، بناء تعبير العدد الحقيقي، الغموض وقاعدتا الطريق الأطول والأولوية.">
+<meta property="og:title" content="عملي 2: التعابير المنتظمة والغموض">
+<meta property="og:description" content="معاني الرموز في التعابير المنتظمة، بناء تعبير العدد الحقيقي، الغموض وقاعدتا الطريق الأطول والأولوية.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2032%2032'%3E%3Crect%20width%3D'32'%20height%3D'32'%20rx%3D'6'%20fill%3D'%231F5FA8'%2F%3E%3Cpath%20d%3D'M8%2011l-4%205%204%205M24%2011l4%205-4%205M18%208l-4%2016'%20fill%3D'none'%20stroke%3D'%23fff'%20stroke-width%3D'2.4'%20stroke-linecap%3D'round'%2F%3E%3C%2Fsvg%3E">
+<script>(function(){try{var q=new URLSearchParams(location.search).get('theme');var p=q||localStorage.getItem('study:theme')||'auto';var d=p==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;document.documentElement.dataset.theme=d;document.documentElement.dataset.pref=p;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ================= TOKENS ================= */
+:root{
+  --bg:#EEF2F0; --surface:#FAFCFB; --surface-2:#E3E9E6; --line:#CBD4D0; --ctl:#7C8984;
+  --text:#14201B; --muted:#4F5E58;
+  --accent:#0B6B60; --accent-soft:#D6EEE9; --on-accent:#FFFFFF;
+  --tok:#1F4FB5; --tok-soft:#E1E9FB; --dat:#B3261E; --dat-soft:#FBE4E1; --hs:#6A3BB0; --hs-soft:#ECE3FA;
+  --ok:#1B6E45; --ok-soft:#DCF0E4; --bad:#B3261E; --bad-soft:#FBE4E1; --memo:#5E4700; --memo-soft:#FAEFC4;
+  --shadow:0 12px 36px rgb(10 24 18/.18); --grid:rgb(20 32 27/.05);
+  --r-ctl:6px; --r-card:10px; --ease:cubic-bezier(.2,.7,.2,1);
+  --f-body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif; --f-head:"Readex Pro","IBM Plex Sans Arabic","Segoe UI",sans-serif; --f-mono:"IBM Plex Mono",Consolas,monospace;
+}
+[data-theme=dark]{
+  --bg:#111514; --surface:#181D1B; --surface-2:#212826; --line:#303936; --ctl:#6C7A75;
+  --text:#E3E9E6; --muted:#9BA9A3;
+  --accent:#5CC7B6; --accent-soft:#143029; --on-accent:#06201B;
+  --tok:#93B2FF; --tok-soft:#1B2643; --dat:#FF8F86; --dat-soft:#3B1D1A; --hs:#C6A6FF; --hs-soft:#2A2042;
+  --ok:#6FD6A0; --ok-soft:#14301F; --bad:#FF8F86; --bad-soft:#3B1D1A; --memo:#E8C95E; --memo-soft:#33290E;
+  --shadow:0 12px 36px rgb(0 0 0/.55); --grid:rgb(255 255 255/.035);
+}
+/* ================= BASE ================= */
+*{box-sizing:border-box}
+html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.9 var(--f-body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;}
+h1,h2,h3{font-family:var(--f-head);line-height:1.4;margin:0}
+h2{font-size:28px;font-weight:600}
+h3{font-size:19px;font-weight:600;margin:32px 0 10px}
+p{margin:8px 0}
+a{color:var(--accent)}
+.en{direction:ltr;unicode-bidi:isolate}
+.mono,code{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate;font-size:.9em}
+td.mono,code,.prose .mono{white-space:nowrap}
+td.en:not(.c),td.mono:not(.c){text-align:right}
+@media(max-width:500px){.tw td,.tw th{padding-inline:8px} td code,td.mono:not(.c){white-space:normal}}
+.muted{color:var(--muted)} .small{font-size:14px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+::selection{background:var(--accent-soft)}
+
+/* ================= SHELL ================= */
+.shell{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--surface-2);border-inline-start:1px solid var(--line);padding:22px 16px 40px}
+.side .brand{font-family:var(--f-head);font-size:19px;font-weight:600;line-height:1.45}
+.side .course{font-size:13.5px;color:var(--muted);margin-bottom:16px}
+.meter{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface)}
+.meter svg{flex:none}
+.meter b{font-family:var(--f-mono);font-size:15px}
+.meter .muted{font-size:13px;line-height:1.5}
+.navgrp{font-size:13px;color:var(--muted);margin:16px 8px 4px;font-weight:600}
+.navlink{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;padding:5px 8px;border-radius:var(--r-ctl);font-size:15px;line-height:1.6}
+.navlink:hover{background:color-mix(in srgb,var(--text) 7%,transparent)}
+.navlink.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.navlink .st{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ctl);flex:none;position:relative}
+.navlink.visited .st{border-color:var(--accent)}
+.navlink.done .st{background:var(--accent);border-color:var(--accent)}
+.navlink.weak .st::after{content:"";position:absolute;inset-inline-end:-6px;top:-4px;width:6px;height:6px;border-radius:50%;background:var(--dat)}
+.navlink .n{font-family:var(--f-mono);font-size:12px;color:var(--muted);width:18px}
+
+.main{min-width:0}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;padding:8px 28px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .cur{font-family:var(--f-head);font-weight:500;font-size:15.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .prog{position:absolute;inset-inline:0;bottom:-1px;height:2px}
+.bar .prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s var(--ease)}
+.menu-btn{display:none!important}
+.content{max-width:1000px;margin:0 auto;padding:12px 40px 120px}
+.scrim{display:none}
+
+@media (max-width:960px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;inset-block:0;inset-inline-start:0;width:min(86vw,320px);z-index:40;transform:translateX(105%);transition:transform .24s var(--ease);box-shadow:var(--shadow)}
+  body.navopen .side{transform:none}
+  body.navopen .scrim{display:block;position:fixed;inset:0;background:rgb(0 0 0/.35);z-index:30}
+  .menu-btn{display:inline-flex!important}
+  .bar{padding:6px 12px}
+  .bar .lbl{display:none}
+  .content{padding:8px 16px 100px}
+  h2{font-size:23px}
+}
+
+/* ================= CONTROLS ================= */
+.btn{font:500 14.5px/1 var(--f-body);display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:var(--r-ctl);border:1px solid var(--ctl);background:var(--surface);color:var(--text);cursor:pointer;transition:background .12s,transform .12s;white-space:nowrap;text-decoration:none}
+.btn:hover{background:color-mix(in srgb,var(--text) 8%,var(--surface))}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.pri:hover{background:color-mix(in srgb,var(--text) 12%,var(--accent))}
+.btn.quiet{border-color:transparent;background:transparent}
+.btn.quiet:hover{background:color-mix(in srgb,var(--text) 8%,transparent)}
+.btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.btn:disabled{color:var(--muted);background:var(--surface-2);border-color:var(--line);cursor:not-allowed;transform:none}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.icon{padding:0;width:36px;justify-content:center}
+@media (pointer:coarse){.btn{height:44px}.btn.icon{width:44px}}
+kbd{font-family:var(--f-mono);font-size:12px;padding:1px 6px;border:1px solid var(--ctl);border-bottom-width:2px;border-radius:5px;background:var(--surface);color:var(--muted)}
+
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface)}
+.seg button{font:500 14px/1 var(--f-body);height:30px;padding:0 12px;border:0;border-radius:5px;background:transparent;color:var(--text);cursor:pointer}
+.seg button:hover{background:color-mix(in srgb,var(--text) 7%,transparent)}
+.seg button[aria-checked=true]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:15px;user-select:none}
+.switch input{appearance:none;width:38px;height:22px;border-radius:999px;background:var(--surface-2);border:1px solid var(--ctl);position:relative;cursor:pointer;margin:0;transition:background .12s;flex:none}
+.switch input::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:inset-inline-start .16s var(--ease),background .16s}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{inset-inline-start:18px;background:var(--on-accent)}
+.switch input:disabled{opacity:.5}
+
+.chip{display:inline-flex;align-items:center;gap:4px;padding:0 10px;height:24px;border-radius:999px;font-size:13.5px;font-weight:500;background:var(--surface-2);color:var(--text);border:1px solid var(--line);white-space:nowrap}
+.chip.tok{background:var(--tok-soft);color:var(--tok);border-color:transparent}
+.chip.dat{background:var(--dat-soft);color:var(--dat);border-color:transparent}
+.chip.hs{background:var(--hs-soft);color:var(--hs);border-color:transparent}
+.chip.acc{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0}
+.row.end{justify-content:flex-end}
+.spacer{flex:1}
+input[type=range]{accent-color:var(--accent);width:220px;max-width:100%}
+
+/* ================= SECTIONS ================= */
+section.sec{padding:52px 0 36px;border-top:1px solid var(--line)}
+section.sec:first-of-type{border-top:0;padding-top:28px}
+.sh{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.sh .no{font-family:var(--f-mono);font-size:15px;color:var(--accent);font-weight:600}
+.lead{color:var(--muted);max-width:68ch;margin:6px 0 18px}
+.prose{max-width:72ch}
+.sf{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:28px;padding-top:16px;border-top:1px dashed var(--line)}
+
+.co{border-inline-start:3px solid var(--line);padding:10px 16px;margin:16px 0;border-radius:var(--r-card);border-start-start-radius:0;border-end-start-radius:0;max-width:80ch}
+.co > .t{font-weight:600;display:block;margin-bottom:2px}
+.co.exam{background:var(--accent-soft);border-color:var(--accent)} .co.exam>.t{color:var(--accent)}
+.co.warn{background:var(--dat-soft);border-color:var(--dat)} .co.warn>.t{color:var(--dat)}
+.co.memo{background:var(--memo-soft);border-color:var(--memo)} .co.memo>.t{color:var(--memo)}
+.co.note>.t{color:var(--muted)}
+
+.lab{border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);padding:16px 18px;margin:18px 0}
+.lab-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.lab-h .ttl{font-family:var(--f-head);font-weight:600;font-size:16px;display:flex;align-items:center;gap:8px}
+.lab-h .ttl svg{width:18px;height:18px;color:var(--accent)}
+.say{min-height:48px;padding:10px 14px;border-radius:var(--r-ctl);background:var(--surface-2);font-size:15.5px;margin-top:12px}
+
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:14px 0}
+.card{border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);padding:14px 16px}
+.card h4{margin:0 0 6px;font-family:var(--f-head);font-weight:600;font-size:16.5px}
+.card ol,.card ul{margin:0;padding-inline-start:20px}
+.card li{margin:3px 0}
+
+.tw{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:start;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:14px;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td.c,th.c{text-align:center}
+
+body.recall [data-answer]:not(.shown){position:relative;cursor:pointer;color:transparent!important;border-radius:5px;
+  background:repeating-linear-gradient(-45deg,var(--surface-2) 0 6px,color-mix(in srgb,var(--surface-2) 65%,var(--line)) 6px 12px)!important}
+body.recall [data-answer]:not(.shown) *{visibility:hidden}
+body.recall [data-answer]:not(.shown)::after{content:"اكشف";position:absolute;inset:0;display:grid;place-items:center;color:var(--text);font-size:13px;font-weight:600;visibility:visible}
+
+/* ================= WIDGETS ================= */
+
+
+.dg{overflow-x:auto}
+.dg svg{display:block;width:100%;min-width:640px;height:auto;direction:ltr;font-family:var(--f-body)}
+.dg .box{fill:var(--surface);stroke:var(--ctl);stroke-width:1.4}
+.dg .hostbox{fill:var(--accent);stroke:var(--accent)}
+.dg .tx{fill:var(--text);font-size:12.5px}
+.dg .tx.hosttx{fill:var(--on-accent);font-weight:600}
+.dg .ln{stroke:var(--ctl);stroke-width:1.6;fill:none;transition:stroke .2s,stroke-width .2s}
+.dg .ln.hot{stroke:var(--accent);stroke-width:3.4}
+.dg .spd{font-size:11px;font-weight:600;font-family:var(--f-mono)}
+.dg .spd.High{fill:var(--tok)} .dg .spd.Full{fill:var(--hs)} .dg .spd.Low{fill:var(--dat)}
+.dg .node{cursor:pointer;outline:none}
+.dg .node:hover .box,.dg .node.hot .box,.dg .node:hover .hub,.dg .node.hot .hub{stroke:var(--accent);stroke-width:2.6}
+.dg .node:focus-visible .box,.dg .node:focus-visible .hub,.dg .node:focus-visible .hostbox{stroke:var(--accent);stroke-width:3.5}
+.dg .hub{fill:var(--accent-soft);stroke:var(--accent)}
+.dg .fnbox{stroke:var(--hs)}
+
+
+
+.ctrls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.predict{margin-top:12px;padding:12px 14px;border:1px dashed var(--accent);border-radius:var(--r-ctl)}
+.predict .row{margin:6px 0}
+
+
+.bits{display:inline-flex;gap:3px;direction:ltr;font:600 15px var(--f-mono);flex-wrap:wrap}
+.bits .b{width:28px;height:32px;display:grid;place-items:center;border-radius:5px;background:var(--surface-2);border:1px solid var(--line);color:var(--text);padding:0}
+button.b{cursor:pointer;font:inherit}
+.bits .b.c{background:var(--dat-soft);color:var(--dat);border-color:transparent}
+.bits .b.p{background:var(--tok-soft);color:var(--tok);border-color:transparent}
+.bits .b.e{background:var(--memo-soft);color:var(--memo);border-color:transparent}
+.bits .sep{width:8px}
+.verdict{display:inline-flex;align-items:center;gap:6px;font-weight:600;padding:3px 12px;border-radius:999px;margin:0}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)} .verdict.no{background:var(--bad-soft);color:var(--bad)}
+
+
+.qq{font-family:var(--f-head);font-weight:500;font-size:18px;margin:4px 0 12px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:640px){.opts{grid-template-columns:1fr}}
+.opt{font:inherit;font-size:15.5px;text-align:start;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;border:1px solid var(--ctl);background:var(--surface);color:var(--text);cursor:pointer;line-height:1.6}
+.opt:hover:not(:disabled){background:color-mix(in srgb,var(--text) 6%,var(--surface))}
+.opt .k{font:600 12px var(--f-mono);border:1px solid var(--ctl);border-radius:4px;padding:0 5px;color:var(--muted);margin-top:3px}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.no{border-color:var(--bad);background:var(--bad-soft)}
+.opt.ok::after{content:"✓";margin-inline-start:auto;color:var(--ok);font-weight:700}
+.opt.no::after{content:"✗";margin-inline-start:auto;color:var(--bad);font-weight:700}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;padding:10px 14px;border-radius:var(--r-ctl);display:none}
+.fb.ok{display:block;background:var(--ok-soft)} .fb.no{display:block;background:var(--bad-soft)}
+.fb b.h{display:block}
+.fb.ok b.h{color:var(--ok)} .fb.no b.h{color:var(--bad)}
+.qmeta{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:14px;margin-bottom:6px;flex-wrap:wrap}
+.timer{font-family:var(--f-mono);font-weight:600;color:var(--text)}
+.mc{margin-top:22px;border:1px dashed var(--ctl);border-radius:var(--r-card);padding:14px 16px}
+.mc .mch{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.mc .mch b{font-family:var(--f-head)}
+.mcq+.mcq{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.mcq .qq{font-size:16.5px}
+.mcr{margin-top:10px}
+
+.why details{border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);margin:8px 0;padding:0 16px}
+.why summary{cursor:pointer;padding:12px 0;font-weight:500;list-style:none;display:flex;gap:10px}
+.why summary::-webkit-details-marker{display:none}
+.why summary::before{content:"؟";font-family:var(--f-head);color:var(--accent);font-weight:700}
+.why details[open] summary{color:var(--accent)}
+.why .ans{padding:0 0 14px}
+
+.deck{max-width:640px;margin-inline:auto}
+.fc{display:block;cursor:pointer;perspective:1000px;border:0;background:none;padding:0;width:100%;font:inherit;color:inherit}
+.fc .in{display:grid;transition:transform .45s var(--ease);transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc.noanim .in{transition:none}
+.fc .face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;display:grid;place-items:center;padding:24px;text-align:center;border:1px solid var(--line);min-height:220px}
+.fc .front{background:var(--surface-2);font-family:var(--f-head);font-size:24px;font-weight:600;color:var(--accent)}
+.fc .back{background:var(--text);color:var(--bg);transform:rotateY(180deg);font-size:17px;line-height:1.9}
+.boxes{display:flex;gap:8px;justify-content:center;margin:0 0 12px;flex-wrap:wrap}
+.boxes span{font-size:13.5px;padding:2px 10px;border-radius:999px;background:var(--surface-2)}
+
+.fix{border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);margin:10px 0;overflow:hidden}
+.fix h4{margin:0;padding:10px 16px;font-family:var(--f-head);font-weight:600;font-size:16px;background:var(--dat-soft)}
+.fix .bd{padding:8px 16px 12px}
+.fix .bd p{margin:4px 0}
+.fix .lb2{font-weight:600}
+
+.ov{position:fixed;inset:0;z-index:60;display:none;align-items:flex-start;justify-content:center;padding:10vh 16px;background:rgb(0 0 0/.4)}
+.ov.open{display:flex}
+.panel{width:min(640px,100%);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.panel input{width:100%;font:inherit;font-size:17px;padding:14px 18px;border:0;border-bottom:1px solid var(--line);background:var(--surface);color:var(--text);outline:none}
+.res{max-height:52vh;overflow:auto;padding:6px}
+.res button{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 12px;border-radius:var(--r-ctl);cursor:pointer}
+.res button small{display:block;color:var(--muted);font-size:13px}
+.res button.on,.res button:hover{background:var(--accent-soft)}
+.panel .pb{padding:16px 20px}
+.keys{display:grid;grid-template-columns:max-content 1fr;gap:10px 18px;font-size:15px;align-items:center}
+.keys>span:nth-child(odd){display:inline-flex;gap:4px;align-items:center;direction:ltr;justify-content:flex-end}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:70;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw}
+.toast.show{opacity:1;pointer-events:auto}
+.toast .btn{height:30px;background:var(--bg);color:var(--text);border-color:var(--bg)}
+.flash{animation:flash 1.4s var(--ease)}
+@keyframes flash{0%,40%{background:var(--accent-soft)}100%{background:transparent}}
+
+.hero h1{font-size:40px;font-weight:700;margin:6px 0 4px;max-width:20ch}
+@media (max-width:600px){.hero h1{font-size:30px}}
+.map{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.map a{display:block;text-decoration:none;color:var(--text);border:1px solid var(--line);border-radius:var(--r-card);padding:12px 14px;background:var(--surface)}
+.map a:hover{border-color:var(--accent)}
+.map a b{display:block;font-family:var(--f-head);font-weight:600}
+.map a span{font-size:14px;color:var(--muted)}
+.howto{counter-reset:h;list-style:none;padding:0;margin:14px 0;display:grid;gap:8px;max-width:72ch}
+.howto li{counter-increment:h;display:flex;gap:12px}
+.howto li::before{content:counter(h);font:600 14px var(--f-mono);color:var(--accent);border:1px solid var(--accent);border-radius:50%;width:26px;height:26px;display:grid;place-items:center;flex:none;margin-top:3px}
+
+body.focus .side{position:fixed;inset-block:0;inset-inline-start:0;width:min(86vw,320px);z-index:40;transform:translateX(105%);transition:transform .24s var(--ease);box-shadow:var(--shadow)}
+body.focus.navopen .side{transform:none}
+body.focus.navopen .scrim{display:block;position:fixed;inset:0;background:rgb(0 0 0/.35);z-index:30}
+body.focus .menu-btn{display:inline-flex!important}
+body.focus .shell{grid-template-columns:1fr}
+body.focus section.sec:not(.cur){display:none}
+body.focus section.sec{border-top:0}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
+
+@media print{
+  :root,[data-theme=dark]{--bg:#fff;--surface:#fff;--surface-2:#f1f1f1;--line:#ccc;--text:#000;--muted:#444;--accent:#0B6B60;--accent-soft:#eef7f5;--memo:#5E4700;--memo-soft:#fff6d6;--dat:#B3261E;--dat-soft:#fdeeee;--tok:#1F4FB5;--tok-soft:#eef2fc;--hs:#6A3BB0;--hs-soft:#f3eefc;--grid:transparent}
+  body{background:#fff;font-size:12.5px;line-height:1.6}
+  .side,.bar,.lab,.sf,.mc,.no-print,#quiz,#cards,#map,.toast,.ov{display:none!important}
+  .shell{display:block} .content{max-width:none;padding:0}
+  section.sec{padding:14px 0;display:block!important}
+  .tw,.co,.card,.fix{break-inside:avoid}
+  h2{font-size:18px} h3{font-size:14px;margin:10px 0 4px}
+  body.recall [data-answer]{color:inherit!important;background:none!important}
+  body.recall [data-answer] *{visibility:visible!important}
+  body.recall [data-answer]::after{display:none!important}
+}
+pre.code{direction:ltr;text-align:left;font:500 14px/1.7 var(--f-mono);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-ctl);padding:14px 16px;overflow-x:auto;margin:12px 0 0;white-space:pre}
+pre.code .cm{color:var(--muted)} pre.code .kw{color:var(--tok)} pre.code .st{color:var(--dat)} pre.code .nu{color:var(--hs)}
+pre.code .ln{display:block;padding:1px 8px;border-radius:5px}
+pre.code .ln i{display:inline-block;width:22px;color:var(--muted);font-style:normal}
+pre.code .ln.cur{background:var(--dat-soft);outline:1px solid var(--accent)}
+.nb{text-decoration:overline;text-decoration-thickness:1.5px;text-underline-offset:2px}
+pre.code .ln.skip{opacity:.42}
+pre.code .ln.cur{background:var(--accent-soft);outline:none;box-shadow:inset 3px 0 0 var(--accent);border-radius:0}
+pre.code .cm bdi{font-family:var(--f-body)}
+/* ================= SITE LINKS ================= */
+.side .home{display:inline-flex;align-items:center;gap:6px;min-height:32px;margin-bottom:8px;font-size:14.5px;font-weight:600;text-decoration:none}
+.side .home:hover,.lecnav a:hover{text-decoration:underline}
+.side .home svg{width:16px;height:16px}
+.lecnav{margin:22px 8px 0;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;font-size:14.5px;line-height:1.6}
+.lecnav a{text-decoration:none}.lecnav small{display:block;color:var(--muted);font-size:13px}
+@media print{.side .home,.lecnav{display:none}}
+/* compiler course widgets */
+.lx-g{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px}
+@media (max-width:860px){.lx-g{grid-template-columns:minmax(0,1fr)}}
+.lx-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.lx-code{margin:0;max-height:460px;overflow:auto;font-size:13px}
+.lx-code .pt{color:var(--dat);font-weight:600}
+.lx-code .ln.rl{cursor:default}
+.lx-code .ln.cand{background:var(--memo-soft)}
+.lx-code .ln.cur{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.lx-ta,.lx-in,.rx-p{width:100%;box-sizing:border-box;font:500 14px/1.6 var(--f-mono);background:var(--surface-2,var(--surface));color:var(--text);border:1px solid var(--ctl);border-radius:var(--r-ctl);padding:8px 10px;resize:vertical;text-align:left}
+.rx-p{display:block;margin-top:4px}
+.lx-chips{gap:6px;margin:6px 0}
+.lx-chips .chip{cursor:pointer;font-family:var(--f-mono);border:1px solid var(--ctl);background:var(--surface);color:var(--text)}
+.lx-tape{display:flex;flex-wrap:wrap;gap:2px;margin:10px 0;font:600 15px var(--f-mono);min-height:30px}
+.lx-tape span{min-width:20px;text-align:center;padding:3px 4px;border:1px solid var(--line);border-radius:5px;background:var(--surface)}
+.lx-tape span.used{opacity:.4}
+.lx-tape span.now{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.lx-tape span.now .nl{color:var(--on-accent)}
+.lx-tape .eof{font-size:11px;align-self:center;border-style:dashed}
+.nl{color:var(--muted);font-weight:500}
+.lx-out{margin:0;min-height:60px;max-height:260px;overflow:auto;background:#0f1419;color:#e6e6e6;font:500 14px/1.55 var(--f-mono);padding:10px 12px;border-radius:var(--r-ctl);white-space:pre-wrap;text-align:left}
+.lx-out .muted{color:#9aa4ad}
+.lx-t td,.lx-t th,.rx-t td,.rx-t th{padding:4px 8px}
+.lx-t tr.win td{background:var(--accent-soft);font-weight:600}
+.lx-t tr.hit td{background:var(--memo-soft)}
+.lx-warn .co{margin-top:10px}
+.mono{font-family:var(--f-mono)}
+.rx-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.rx-g{grid-template-columns:1fr}}
+.rx-t mark{background:var(--accent-soft);color:var(--text);border-radius:3px;outline:1px solid var(--accent);padding:0 1px}
+.rx-t b.ok{color:var(--ok)} .rx-t .no{color:var(--bad)}
+pre.outp{margin:0;font:500 13px/1.5 var(--f-mono);white-space:pre-wrap;text-align:left;background:none;border:0;padding:0}
+.ex-nav{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.ex-nav button{width:34px;height:34px;border:1px solid var(--ctl);border-radius:6px;background:var(--surface);color:var(--text);font:600 13px var(--f-mono);cursor:pointer}
+.ex-nav .a{background:var(--accent-soft);border-color:var(--accent)}.ex-nav .c{outline:2px solid var(--accent);outline-offset:1px}.ex-nav .r{background:var(--ok-soft);border-color:var(--ok)}.ex-nav .w{background:var(--bad-soft);border-color:var(--bad)}
+.ord-done{margin:6px 0;padding-inline-start:22px}.ord-done li{margin:3px 0}
+.chip.ord{cursor:pointer;border:1px solid var(--ctl);background:var(--surface);color:var(--text);font-size:14px;padding:6px 10px}
+.pipe{display:flex;flex-direction:column;align-items:center;gap:0;margin:14px auto;max-width:420px}
+.pipe .st{width:100%;text-align:center;padding:10px;border-radius:var(--r-ctl);border:1px solid var(--accent);background:var(--surface);cursor:pointer;font-family:var(--f-mono);font-weight:600;color:var(--text)}
+.pipe .st.fill{background:var(--accent);color:var(--on-accent)}
+.pipe .ar{color:var(--accent);font-size:20px;line-height:1.2}
+.pipe-info{min-height:48px}
+.tbl-mini td{font-family:var(--f-mono)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:12px 0;direction:ltr}
+.flow .bx{border:1px solid var(--accent);border-radius:8px;padding:8px 12px;font:600 14px var(--f-mono);background:var(--surface)}
+.flow .bx.t{background:var(--accent);color:var(--on-accent)}
+.flow .ar{color:var(--accent);font-weight:700}
+.flow .lb{font-size:12px;color:var(--muted);font-family:var(--f-mono)}
+.lx-chips .chip{max-width:100%;overflow-wrap:anywhere;white-space:normal;text-align:left}
+span.mono,code.mono{direction:ltr;unicode-bidi:isolate}
+.lnno{display:inline-block;width:26px;color:var(--muted);user-select:none}
+td.mono{direction:ltr;text-align:right}
+
+</style>
+</head>
+<body data-lecture="cc-p2">
+<div class="shell">
+<aside class="side" id="side" aria-label="أقسام المحاضرة">
+  <a class="home" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>كل الصفحات</a>
+  <div class="brand">عملي 2: التعابير المنتظمة والغموض</div><div class="course">تصميم المترجمات: القسم العملي</div>
+  <div class="meter"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" stroke-width="5"/><circle id="ring" cx="22" cy="22" r="18" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 22 22)"/></svg><div><b id="mDone">0/0</b> <span class="muted">قسم متقن</span><div class="muted" id="mQuiz"></div></div></div>
+  <nav id="nav"></nav><nav class="lecnav" aria-label="الصفحات"><a href="3-flex.html"><small>التالي</small>أداة Flex</a><a href="1-intro.html"><small>السابق</small>المترجم ومراحله</a></nav>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="main"><div class="bar" role="toolbar" aria-label="أدوات الدراسة">
+  <button class="btn icon quiet menu-btn" id="bMenu" aria-label="القائمة"></button><div class="cur" id="curTitle"></div>
+  <button class="btn quiet" id="bSearch" title="بحث (Ctrl+K)" aria-label="بحث"><span data-i="search"></span><span class="lbl">بحث</span><kbd class="lbl">Ctrl K</kbd></button>
+  <button class="btn quiet" id="bRecall" aria-pressed="false" title="إخفاء الأجوبة (H)" aria-label="تسميع"><span data-i="eye"></span><span class="lbl">تسميع</span></button>
+  <button class="btn quiet" id="bFocus" aria-pressed="false" title="وضع التركيز (F)" aria-label="تركيز"><span data-i="focus"></span><span class="lbl">تركيز</span></button>
+  <button class="btn quiet icon" id="bTheme" title="المظهر (T)"></button><button class="btn quiet icon" id="bPrint" title="ورقة المراجعة للطباعة" aria-label="ورقة المراجعة للطباعة"><span data-i="print"></span></button><button class="btn quiet icon" id="bHelp" title="الاختصارات (?)" aria-label="الاختصارات"><span data-i="key"></span></button>
+  <div class="prog"><i id="progbar"></i></div></div>
+<div class="content">
+<section class="sec" id="map" data-title="خريطة الصفحة" data-group="ابدأ هنا" data-nomaster><div class="hero"><h1>رموز التعابير المنتظمة وقاعدتا حل الغموض</h1><p class="lead">ثلاثة أشياء من هذه المحاضرة تأتي بالامتحان أكيد: <b>معنى كل رمز</b>، <b>ماذا يطابق تعبير معين</b>، و<b>أي قاعدة تفوز</b> حسب الطريق الأطول والأولوية.</p></div><div class="map" id="mapGrid"></div><h3>طريقة الدراسة</h3><ol class="howto"><li><div>احفظ جدول الرموز في القسم 02 بوضع «تسميع» (زر بالأعلى) حتى تكتبها كلها من ذاكرتك.</div></li><li><div>في كل قسم جرّب الأمثلة بمربع «جرّب تعبيراً منتظماً» وغيّر الكلمات.</div></li><li><div>افهم بناء تعبير العدد الحقيقي خطوة خطوة، لا تحفظه حفظاً.</div></li><li><div>في قسم المثالين: اكتب الخرج على ورقة قبل أن تضغط «شغّل للآخر».</div></li></ol></section>
+<section class="sec" id="defs" data-title="الأبجدية والسلسلة" data-group="الأساس">
+<div class="sh"><span class="no">01</span><h2>الأبجدية والسلسلة</h2></div>
+  <div class="tw"><table><thead><tr><th>المصطلح</th><th>التعريف</th></tr></thead><tbody>
+   <tr><td>الأبجدية <span class="en">Alphabet</span></td><td data-answer>مجموعة من الرموز. مثال: رموز <span class="en">ASCII</span> أبجدية</td></tr>
+   <tr><td><span class="en">String</span></td><td data-answer>سلسلة <b>منتهية</b> من الرموز مأخوذة من الأبجدية</td></tr></tbody></table></div>
+  <div class="co note"><span class="t">إضاءة</span>في لغات البرمجة يستخدم المحلل المفرداتي التعابير المنتظمة ليحدد الكلمات المفتاحية، المتغيرات، والأرقام.</div>
+</section>
+
+<section class="sec" id="sym" data-title="الرموز الخاصة: من . إلى |" data-group="معاني الرموز">
+<div class="sh"><span class="no">02</span><h2>الرموز الخاصة: من . إلى |</h2></div>
+  <p class="lead">The characters with special meaning in Regular Expression. غطِّ عمود المعنى وسمّع.</p>
+  <div class="tw"><table><thead><tr><th>الرمز</th><th>المعنى</th><th>مثال</th></tr></thead><tbody>
+   <tr><td class="mono">.</td><td data-answer>أي محرف واحد <b>ما عدا السطر الجديد</b> <span class="en mono">\n</span> (كل محارف الكيبورد ما عدا Enter)</td><td class="mono" dir="ltr">a.b ← a.b , axb</td></tr>
+   <tr><td class="mono">[ ]</td><td data-answer>أي محرف <b>واحد</b> موجود داخل الأقواس</td><td class="mono" dir="ltr">[a-d] ← a أو b أو c أو d</td></tr>
+   <tr><td class="mono">^</td><td data-answer>بداية السطر إذا جاء بأول التعبير. داخل <span class="mono">[ ]</span> بأولها: <b>نفي</b></td><td class="mono" dir="ltr">^ab , [^ce]</td></tr>
+   <tr><td class="mono">$</td><td data-answer>نهاية السطر إذا جاء بآخر التعبير (النص ينتهي بنمط محدد)</td><td class="mono" dir="ltr">ab$</td></tr>
+   <tr><td class="mono">{ }</td><td data-answer>رقم أو رقمان <span class="en">(min, max)</span>: عدد مرات تكرار النمط <b>الذي يسبقها</b></td><td class="mono" dir="ltr">A{1,3} , 0{5}</td></tr>
+   <tr><td class="mono">*</td><td data-answer><b>صفر</b> أو أكثر من تكرار التعبير السابق</td><td class="mono" dir="ltr">[ \t]*</td></tr>
+   <tr><td class="mono">+</td><td data-answer><b>مرة</b> أو أكثر من تكرار التعبير السابق</td><td class="mono" dir="ltr">[0-9]+</td></tr>
+   <tr><td class="mono">?</td><td data-answer><b>صفر أو مرة</b> واحدة من التعبير السابق (اختياري)</td><td class="mono" dir="ltr">-?[0-9]+</td></tr>
+   <tr><td class="mono">|</td><td data-answer>عامل التخيير <span class="en">(Alternation)</span>: السابق <b>أو</b> اللاحق</td><td class="mono" dir="ltr">faith|hope|charity</td></tr></tbody></table></div>
+  <div class="cards"><div class="card"><h4 class="mono">A{1,3}</h4>المحرف A من مرة إلى ثلاث مرات.</div><div class="card"><h4 class="mono">0{5}</h4>الصفر خمس مرات بالضبط.</div><div class="card"><h4 class="mono" dir="ltr">[ \t]*</h4>الفراغات و tabs الاختيارية: ولا واحد، أو أكثر.</div>
+   <div class="card"><h4 class="mono">[0-9]+</h4>سلاسل أرقام مثل 1 أو 111 أو 123456. عدد صحيح غير مؤشر: رقم واحد مفرد، أو مكرر 111، أو مختلفة 1234.</div><div class="card"><h4 class="mono">-?[0-9]+</h4>أرقام مع إمكانية إشارة سالب بالبداية.</div><div class="card"><h4 class="mono">faith|hope|charity</h4>أي كلمة من الثلاث.</div></div>
+  <div class="co memo"><span class="t">للحفظ</span><b class="mono">*</b> صفر فأكثر، <b class="mono">+</b> واحد فأكثر، <b class="mono">?</b> صفر أو واحد. الثلاثة تؤثر على ما <b>قبلها</b> مباشرة.</div>
+</section>
+
+<section class="sec" id="sym2" data-title="علامات الاقتباس، الأقواس، السياق اللاحق" data-group="معاني الرموز">
+<div class="sh"><span class="no">03</span><h2>علامات الاقتباس، الأقواس، السياق اللاحق</h2></div>
+  <div class="tw"><table><thead><tr><th>الرمز</th><th>المعنى</th></tr></thead><tbody>
+   <tr><td class="mono">" "</td><td data-answer>أي شيء داخلها يعامل <b>حرفياً</b>. الرموز الخاصة (Metacharacter) تفقد معناها، <b>ما عدا</b> سلاسل الهروب الخاصة بلغة C مثل <span class="mono">\n</span></td></tr>
+   <tr><td class="mono">( )</td><td data-answer>تجمع سلاسل من التعابير المنتظمة معاً لتكوين تعبير جديد. مفيدة جداً مع <span class="mono">| * + ?</span></td></tr>
+   <tr><td class="mono">/</td><td data-answer>السياق اللاحق <span class="en">(Trailing context)</span>: طابق ما قبل <span class="mono">/</span> فقط إذا كان متبوعاً بما بعدها</td></tr></tbody></table></div>
+  <div class="cards"><div class="card"><h4 class="mono">"."</h4>نقطة حرفية. نفس الشيء: <span class="mono">[.]</span> أو <span class="mono">\.</span></div><div class="card"><h4 class="mono">(01)</h4>السلسلة الحرفية 01</div><div class="card"><h4 class="mono">a(bc|de)</h4>تطابق <span class="mono">abc</span> أو <span class="mono">ade</span></div></div>
+  <h3>السياق اللاحق <span class="mono">0/1</span></h3>
+  <p class="prose">تطابق الرقم <span class="mono">0</span> في السلسلة <span class="mono">01</span>، لكنها لا تطابق 0 في <span class="mono">02</span> أو <span class="mono">0</span> وحده. الجزء بعد <span class="mono">/</span> لا يُستهلك: يبقى جزءاً من الدخل لـ tokens التالية.</p>
+  <div class="co warn"><span class="t">مسموح / واحدة فقط</span>في كل نمط <span class="mono">/</span> واحدة فقط. لا يصح <span class="mono">a/b/c</span> للتعبير عن شرطين متتابعين. (flex يرفضه: <span class="en mono">unrecognized rule</span>)</div>
+  <div id="rx1"></div>
+</section>
+
+<section class="sec" id="cls" data-title="داخل الأقواس المربعة [ ]" data-group="معاني الرموز">
+<div class="sh"><span class="no">04</span><h2>داخل الأقواس المربعة [ ]</h2></div>
+  <div class="tw"><table><thead><tr><th>النمط</th><th>يطابق محرفاً واحداً من</th></tr></thead><tbody>
+   <tr><td class="mono">[ab]</td><td data-answer><span class="mono">a</span> أو <span class="mono">b</span></td></tr>
+   <tr><td class="mono">[a,b]</td><td data-answer><span class="mono">a</span> أو <span class="mono">,</span> أو <span class="mono">b</span> (الفاصلة محرف عادي هنا، والـ or ضمني)</td></tr>
+   <tr><td class="mono">[a-z]</td><td data-answer>مجال: أي حرف واحد من a إلى z</td></tr>
+   <tr><td class="mono">[abcd]</td><td data-answer>a أو b أو c أو d</td></tr>
+   <tr><td class="mono">[^ce]</td><td data-answer>أي محرف <b>ما عدا</b> c و e (حتى الأرقام والسطر الجديد)</td></tr></tbody></table></div>
+  <ul class="prose"><li>الترتيب داخل <span class="mono">[ ]</span> غير مهم.</li><li>علامة <span class="mono">-</span> تستخدم للمجالات. إذا أردتها محرفاً عادياً، ضعها <b>بالبداية</b>: <span class="mono">[-+]</span>.</li><li>إذا وقعت <span class="mono">-</span> بين محرفين صارت مجالاً. مثال: <span class="mono">[+-*]</span> تعني «من + إلى *» وهذا مجال معكوس، flex يرفضه.</li></ul>
+  <div class="co memo"><span class="t">قاعدة آمنة</span>الشرطة <span class="mono">-</span> محرف عادي فقط في <b>أول</b> الأقواس (أو آخرها). أي مكان آخر = مجال.</div>
+</section>
+
+<section class="sec" id="lab" data-title="مختبر: جرّب أي تعبير" data-group="معاني الرموز">
+<div class="sh"><span class="no">05</span><h2>مختبر: جرّب أي تعبير</h2></div>
+  <p class="prose">اكتب نمطاً بصيغة flex وكلمات للفحص. «تطابق كاملة» يعني أن النمط يأخذ الكلمة كلها token واحداً. العمود الأخير يريك كيف يقسمها flex.</p>
+  <div id="rx2"></div>
+  <div class="co note"><span class="t">جرّب هذه</span><span class="mono">[a-z]+</span> مع <span class="mono">abc De</span>، ثم <span class="mono">-?[0-9]+</span> مع <span class="mono">12 -7 -</span>، ثم <span class="mono">A{1,3}</span> مع <span class="mono">AAAAA</span>.</div>
+</section>
+
+<section class="sec" id="float" data-title="بناء تعبير العدد الحقيقي خطوة خطوة" data-group="كتابة تعبير صحيح">
+<div class="sh"><span class="no">06</span><h2>بناء تعبير العدد الحقيقي خطوة خطوة</h2></div>
+  <p class="prose"><b>المطلوب</b>: الصيغة العامة للأرقام التي تحوي أعداداً صحيحة أو حقيقية، مع أو بدون قسم أسي. نبدأ بأبسط حالة ثم نعقّد.</p>
+  <p class="prose">العدد الحقيقي له ثلاث حالات: <span class="mono" dir="ltr">5.5</span> (رقم.رقم)، <span class="mono" dir="ltr">5.</span> (رقم.)، <span class="mono" dir="ltr">.5</span> (.رقم). وبما أن الأعداد float تتضمن الأعداد int، نراعي حالة الإشارة (سالب أو موجب)، ولا يمكن غياب الرقمين معاً قبل وبعد الفاصلة، ويجب وجود عدد إجباري بعد E.</p>
+  <div class="lab" id="fl"></div>
+  <div class="co exam"><span class="t">التعبير النهائي (صحيح بصيغة flex)</span><span class="mono" dir="ltr">[-+]?([0-9]*\.?[0-9]+|[0-9]+\.[0-9]*)((E|e)(\+|-)?[0-9]+)?</span></div>
+  <ul class="prose"><li><b>لماذا النقطة إجبارية في الطرف الأيمن</b> (بدون <span class="mono">?</span>)؟ لأن الأعداد الصحيحة الخالية من النقطة (مثل 5) قبلناها بالفعل في الطرف الأيسر. لو وضعنا <span class="mono">?</span> بعد النقطة، لصار هذا الطرف يقبل الأعداد الصحيحة أيضاً (<span class="mono">[0-9]+</span>): غموض وتكرار <span class="en">(Ambiguity)</span>، أي أن 5 سيطابق الطرفين في آن واحد، وهذا يعقد عمل المحلل اللغوي.</li>
+   <li><span class="mono">( ... )?</span> الأخيرة وُضعت لجعل الأس <b>اختيارياً</b>.</li><li><span class="mono">[0-9]*\.?[0-9]*</span> مرفوض: كل أجزائه اختيارية، فيمكن أن يطابق القوس فارغاً.</li></ul>
+</section>
+
+<section class="sec" id="lang" data-title="سطر واحد لكل تعبير، واللغات المنتظمة" data-group="كتابة تعبير صحيح">
+<div class="sh"><span class="no">07</span><h2>سطر واحد لكل تعبير، واللغات المنتظمة</h2></div>
+  <div class="co warn"><span class="t">ملاحظة</span>كل سطر يجب أن يحتوي على تعبير منتظم <b>واحد فقط</b> ويجب أن يكون في <b>بداية السطر تماماً</b>، بدون فراغ قبله، لأن الفراغ يُفهم على أنه جزء من التعبير المنتظم.</div>
+  <p class="prose">اللغات المنتظمة تُمثَّل بثلاث طرق:</p>
+  <ol class="prose"><li>التعابير المنتظمة.</li><li>الأتومات المنتهي اللاحتمي <span class="en">NFA</span>.</li><li>الأتومات المنتهي الحتمي <span class="en">DFA</span>.</li></ol>
+  <p class="prose">المحلل اللفظي يأخذ التعبير المنتظم ويحوله إلى أتومات حتمي أو لا حتمي.</p>
+</section>
+
+<section class="sec" id="amb" data-title="الغموض Ambiguous وقاعدتا حله" data-group="الغموض">
+<div class="sh"><span class="no">08</span><h2>الغموض Ambiguous وقاعدتا حله</h2></div>
+  <ul class="prose"><li>التعبير الواحد يكون مواصفة واضحة تماماً لرمز (token) واحد.</li><li>عندما نجمع مجموعة تعابير لتحديد كل رموز لغة ما، تنشأ حالات غموض: <b>تعبيران منتظمان يطابقان نفس السلسلة</b>.</li></ul>
+  <div class="cards"><div class="card"><h4>1. الطريق الأطول <span class="en">longest match</span></h4>التعبير الذي يطابق السلسلة <b>الأطول</b> هو الذي له الأولوية.</div>
+   <div class="card"><h4>2. قاعدة الأولوية <span class="en">Rule priority</span></h4>تكتب التعبيرات بالتسلسل. إذا طابق تعبيران نفس السلسلة <b>بنفس الطول</b>، فالمكتوب <b>أولاً</b> له الأولوية.</div></div>
+  <div class="co memo"><span class="t">الترتيب في الحكم</span>أولاً قارن الطول. إذا تعادلوا، انظر من مكتوب أولاً. (الطول أقوى من الترتيب)</div>
+  <h3>مثال بلوبيتسي</h3>
+  <p class="prose">قاعدتان: المعرفات <span class="en">identifiers</span> تسمح بأي كلمة تبدأ بحرف، و<span class="en">Keyword</span> تعرّف <span class="mono">if</span> ككلمة محجوزة. المترجم يرى <span class="mono">if</span>: متغير أم كلمة محجوزة؟</p>
+  <div class="tw"><table><thead><tr><th>الحالة</th><th>القاعدة</th><th>النتيجة</th></tr></thead><tbody>
+   <tr><td class="mono">ifstatment</td><td data-answer>الطريق الأطول</td><td data-answer>لن يقطعها إلى <span class="mono">if</span> و <span class="mono">statment</span>. متغير واحد لأنها أطول</td></tr>
+   <tr><td class="mono">twoVars</td><td data-answer>الطريق الأطول</td><td data-answer><span class="mono">ID(twoVars)</span> وليس <span class="mono">ID(two) ID(Vars)</span></td></tr>
+   <tr><td class="mono">if</td><td data-answer>الأولوية</td><td data-answer>معظم اللغات تضع الكلمات المحجوزة (<span class="mono">if, else, while</span>) <b>قبل</b> تعريف المتغيرات. التعبيران بنفس الطول، فيختار الأول: <span class="mono">IF_TOKEN</span> بدل متغير اسمه if</td></tr></tbody></table></div>
+  <div class="co note"><span class="t">Example</span><span class="mono" dir="ltr">Identifier tokens: [a-z]+ , Sample keyword tokens: if, then, ...</span>. How do we tokenize? <span class="mono" dir="ltr">twoVars ==> ID(twoVars) or ID(two) ID(Vars)</span>، <span class="mono" dir="ltr">if ==> ID(if) or IF</span>. المثال يوضح كيف تختار أداة التقطيع <span class="en">tokenizer</span> تصنيف المدخلات.</div>
+</section>
+
+<section class="sec" id="ex12" data-title="المثالان: ماذا لو كان الدخل 980 أو while9؟" data-group="الغموض">
+<div class="sh"><span class="no">09</span><h2>المثالان: ماذا لو كان الدخل 980 أو while9؟</h2></div>
+  <p class="prose">كل قاعدة: تعبير منتظم على اليسار، يتبعه إجراء (كود C) بين أقواس <span class="mono">{}</span> على اليمين.</p>
+  <div class="tw"><table><thead><tr><th>النمط</th><th>يطابق</th></tr></thead><tbody>
+   <tr><td class="mono">[0-9]</td><td data-answer>رقماً واحداً فقط. دخل 9 يطبع <span class="mono">Number of one digit</span></td></tr>
+   <tr><td class="mono">[0-9]+</td><td data-answer>الرقم مرة أو أكثر: الأرقام متعددة الخانات</td></tr>
+   <tr><td class="mono">"if" | "while"</td><td data-answer>الكلمات المحجوزة ويطبع <span class="mono">keyword</span></td></tr>
+   <tr><td class="mono">[a-z]+</td><td data-answer>أي سلسلة حروف صغيرة، يصنفها <span class="mono">identifier</span></td></tr>
+   <tr><td class="mono">.</td><td data-answer>«أي حرف آخر»: قاعدة افتراضية <span class="en">(default)</span> تلتقط الرموز غير المعرفة في القواعد التي تسبقها</td></tr>
+   <tr><td class="mono">yytext</td><td data-answer>متغير يحمل النص الذي تم مطابقته</td></tr></tbody></table></div>
+  <p class="prose">بدّل بين المثالين بالأعلى. جرّب <span class="mono">980</span> ثم <span class="mono">while9</span> ثم <span class="mono">9</span>:</p>
+  <div id="lx"></div>
+  <div class="tw"><table><thead><tr><th>الدخل</th><th>مثال 1 (<span class="mono">[0-9]</span> أولاً، keyword قبل <span class="mono">[a-z]+</span>)</th><th>مثال 2 (<span class="mono">[0-9]+</span> أولاً، <span class="mono">[a-z]+</span> قبل keyword)</th></tr></thead><tbody>
+   <tr><td class="mono">980 / 990</td><td data-answer><span class="mono">Number with multi digit</span>: <span class="mono">[0-9]+</span> أطول (الطريق الأطول)</td><td data-answer><span class="mono">Number with multi digit</span>: نفس الشيء رغم اختلاف الترتيب</td></tr>
+   <tr><td class="mono">while9</td><td data-answer><span class="mono">keyword</span> ثم <span class="mono">Number of one digit</span></td><td data-answer><span class="mono">identifier</span> ثم <span class="mono">Number with multi digit</span></td></tr>
+   <tr><td class="mono">9</td><td data-answer><span class="mono">Number of one digit</span> (تعادل بالطول، [0-9] مكتوبة أولاً)</td><td data-answer><span class="mono">Number with multi digit</span> (تعادل بالطول، [0-9]+ مكتوبة أولاً)</td></tr></tbody></table></div>
+  <ul class="prose"><li><b>980 في المثالين</b>: ترتيب القاعدتين لا يؤثر. عند وجود أكثر من رقم يطبق الطريق الأطول.</li>
+   <li><b>while9 في المثال 2</b>: <span class="mono">while</span> تطابق <span class="mono">[a-z]+</span> و keyword بنفس عدد الأحرف (5). القاعدة <span class="mono">[a-z]+</span> مكتوبة قبل، فتعتبر معرّفاً. هنا لا تعمل قاعدة الطريق الأطول، بل قاعدة الأولوية.</li>
+   <li><b>لماذا 9 تطبع multi digit بالمثال 2؟</b> 9 تطابق <span class="mono">[0-9]+</span> و <span class="mono">[0-9]</span> بنفس الطول (1)، و <span class="mono">[0-9]+</span> مكتوبة أولاً.</li></ul>
+  <div class="co warn"><span class="t">زيادة من flex الحقيقي</span>في المثال 2 يعطي flex تحذيرين <span class="en mono">rule cannot be matched</span> للسطرين 3 و 5: القاعدة <span class="mono">[0-9]</span> والقاعدة keyword لن تفوزا أبداً، لأن القاعدة التي قبل كل منهما تطابق نفس النص دائماً. والسطر الجديد بعد الدخل لا يطابقه أي نمط (النقطة لا تطابق <span class="mono">\n</span>)، فيطبعه flex كما هو: سطر فارغ بالخرج.</div>
+  <div class="co note"><span class="t">في الملف</span>كتب المثال 1 الطباعة بالشكل <span class="mono" dir="ltr">printf("\"Number of one digit\n\"")</span>. الـ <span class="mono">\"</span> تطبع علامة " حرفياً، فالخرج الحرفي يكون بين علامتي اقتباس. بالمحاكي كتبناها بدونها لتركز على الفكرة: أي قاعدة تفوز.</div>
+</section>
+
+<section class="sec" id="fixes" data-title="أخطاء الملف الداعم" data-group="المراجعة">
+<div class="sh"><span class="no">10</span><h2>أخطاء الملف الداعم</h2></div>
+  <p class="prose">فحصنا كل تعبير في الملف مع flex 2.6.4 الحقيقي. هذا ما لا يعمل كما هو مكتوب:</p>
+  <div class="fix"><h4>1. <span class="mono" dir="ltr">(+|-)</span> في تعبير العدد الحقيقي (صفحة 03)</h4><div class="bd"><p><span class="lb2">بالملف:</span> <span class="mono" dir="ltr">((E|e)(+|-)?[0-9]+)?</span></p><p><span class="lb2">الإثبات:</span> flex يرفض السطر: <span class="en mono">unrecognized rule</span>. الـ <span class="mono">+</span> بعد <span class="mono">(</span> مباشرة تعني «تكرار» ولا يوجد شيء قبلها لتكرره.</p><p><span class="lb2">الصحيح:</span> <span class="mono" dir="ltr">(\+|-)</span> أو <span class="mono" dir="ltr">[-+]</span>. الفكرة بالملف صحيحة (إشارة اختيارية بعد E)، والكتابة فقط تحتاج <span class="mono">\</span>.</p></div></div>
+  <div class="fix"><h4>2. «في حالة <span class="mono">[+-]</span> يظهر خطأ» (صفحة 02، ملاحظة بلوبيتسية)</h4><div class="bd"><p><span class="lb2">الإثبات:</span> flex يقبل <span class="mono">[+-]</span> ويطابق + و - عادي: الشرطة في <b>آخر</b> الأقواس لا تكوّن مجالاً. الخطأ يظهر عندما تقع الشرطة <b>بين محرفين</b>، مثل <span class="mono">[+-*]</span> (مجال معكوس).</p><p><span class="lb2">بالامتحان:</span> وضع <span class="mono">-</span> بالبداية <span class="mono">[-+]</span> صحيح دائماً، فاكتبه هكذا. إذا جاء السؤال بنص الملف («يجب وضع - بالبداية») فاختره.</p></div></div>
+</section>
+<section class="sec" id="why" data-title="أسئلة «علّل» و«اشرح»" data-group="المراجعة"><div class="sh"><span class="no">11</span><h2>أسئلة «علّل» و«اشرح»</h2></div><p class="lead">جاوب بصوتك أولاً، ثم افتح الجواب وقارن.</p><div class="row"><button class="btn" id="whyAll">افتح الكل</button><button class="btn quiet" id="whyNone">أغلق الكل</button></div><div class="why" id="whyList"></div></section>
+<section class="sec" id="quiz" data-title="الاختبار الشامل" data-group="المراجعة"><div class="sh"><span class="no">12</span><h2>الاختبار الشامل</h2></div><p class="lead">«تدريب» يشرح كل جواب فوراً. «امتحان» يعطيك 20 سؤالاً بـ 15 دقيقة بلا مساعدة، وتطلع النتيجة بالآخر مع تحليل لكل قسم.</p><div class="lab" id="quizLab"><div class="lab-h"><div class="seg" id="qzMode"></div><div class="seg" id="qzPool"></div><span class="spacer"></span><button class="btn pri" id="qzStart">ابدأ</button></div><div id="qzBody"><p class="muted">اختر الوضع واضغط «ابدأ». الأزرار 1 إلى 4 تختار الجواب، و Enter ينقلك للسؤال التالي.</p></div></div><p id="qzHistory" class="muted small"></p></section>
+<section class="sec" id="cards" data-title="بطاقات الحفظ" data-group="المراجعة"><div class="sh"><span class="no">13</span><h2>بطاقات الحفظ</h2></div><p class="lead">البطاقة التي تعرفها تنتقل للصندوق التالي وتطلع لك أقل. التي نسيتها ترجع للصندوق الأول.</p><div class="lab deck"><div class="boxes" id="boxes"></div><button class="fc" id="fc" aria-label="اقلب البطاقة"><div class="in"><div class="face front" id="fcF"></div><div class="face back" id="fcB"></div></div></button><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="fcAgain"><kbd>1</kbd>لسا ما حفظتها</button><button class="btn pri" id="fcKnow"><kbd>2</kbd>أعرفها</button></div><p class="muted small" style="text-align:center" id="fcPos"></p><div class="row" style="justify-content:center"><button class="btn quiet" id="fcAll">راجع كل البطاقات</button><button class="btn quiet" id="fcResetBoxes">صفّر الصناديق</button></div></div></section>
+</div></div></div>
+
+<div class="ov" id="pal" role="dialog" aria-modal="true" aria-label="بحث"><div class="panel"><input id="palIn" placeholder="ابحث عن فكرة أو أمر" autocomplete="off"><div class="res" id="palRes"></div></div></div>
+<div class="ov" id="help" role="dialog" aria-modal="true" aria-label="الاختصارات"><div class="panel"><div class="pb">
+  <h3 style="margin-top:0">اختصارات لوحة المفاتيح</h3>
+  <div class="keys">
+    <span><kbd>J</kbd></span><span>القسم السابق</span>
+    <span><kbd>K</kbd></span><span>القسم التالي</span>
+    <span><kbd>Ctrl</kbd>+<kbd>K</kbd></span><span>بحث، أو اضغط <kbd>/</kbd></span>
+    <span><kbd>H</kbd></span><span>تسميع: إخفاء الأجوبة وإظهارها</span>
+    <span><kbd>F</kbd></span><span>وضع التركيز: قسم واحد بالشاشة</span>
+    <span><kbd>T</kbd></span><span>المظهر: تلقائي، فاتح، داكن</span>
+    <span><kbd>M</kbd></span><span>علّم القسم الحالي «متقن»</span>
+    <span><kbd>Space</kbd></span><span>بالبطاقات: قلب البطاقة</span>
+    <span><kbd>1</kbd>–<kbd>4</kbd></span><span>بالاختبار: اختيار الجواب</span>
+    <span><kbd>Esc</kbd></span><span>إغلاق النوافذ</span>
+  </div>
+  <div class="row end"><button class="btn" data-close>إغلاق</button></div>
+</div></div></div>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><span id="toastA"></span></div>
+
+<script>
+const DATA={
+why:[
+ ['ما الفرق بين * و + و ?','* صفر أو أكثر من تكرار التعبير السابق. + مرة أو أكثر. ? صفر أو مرة واحدة (اختياري).'],
+ ['ما معنى ^ ؟','إذا جاء في بداية التعبير: يطابق بداية السطر. إذا جاء في بداية [ ]: نفي لما داخل الأقواس.'],
+ ['اشرح السياق اللاحق 0/1.','يطابق 0 فقط إذا كان متبوعاً بـ 1. يطابق 0 في 01، ولا يطابقها في 02 أو 0. الـ 1 لا تستهلك وتبقى للـ tokens التالية. مسموح / واحدة فقط بكل نمط.'],
+ ['ما هو الغموض؟','عندما نجمع تعابير منتظمة لتحديد كل رموز اللغة، قد يطابق تعبيران نفس السلسلة.'],
+ ['اذكر قاعدتي حل الغموض.','1. الطريق الأطول: التعبير الذي يطابق السلسلة الأطول له الأولوية. 2. الأولوية: إذا تطابق تعبيران مع نفس السلسلة بنفس الطول، فالمكتوب أولاً له الأولوية.'],
+ ['علّل: النقطة إجبارية في الطرف الأيمن من تعبير العدد الحقيقي.','لأن الأعداد الصحيحة بدون نقطة قُبلت في الطرف الأيسر. لو جعلناها اختيارية لطابق العدد الصحيح الطرفين معاً: غموض وتكرار يعقد عمل المحلل.'],
+ ['لماذا يطبع المثال 2 identifier لكلمة while؟','while تطابق [a-z]+ و keyword بنفس الطول 5. قاعدة [a-z]+ مكتوبة أولاً، فتفوز حسب قاعدة الأولوية.'],
+ ['ما طرق تمثيل اللغات المنتظمة؟','التعابير المنتظمة، الأتومات المنتهي اللاحتمي NFA، الأتومات المنتهي الحتمي DFA.']],
+quiz:[
+ ['defs','الـ `String`:',['سلسلة منتهية من الرموز مأخوذة من الأبجدية','مجموعة لا منتهية من الرموز','رمز واحد من ASCII','تعبير منتظم'],0,'منتهية، ومن الأبجدية.'],
+ ['defs','رموز `ASCII` هي مثال على:',['أبجدية Alphabet','String','Token','Lexeme'],0,'الأبجدية مجموعة رموز.'],
+ ['sym','النقطة `.` تطابق:',['أي محرف واحد ما عدا السطر الجديد','أي محرف بما فيه السطر الجديد','نقطة حرفية فقط','أي عدد من المحارف'],0,'ما عدا \\n (Enter).'],
+ ['sym','`A{1,3}` تطابق:',['A من مرة إلى ثلاث مرات','A مرة واحدة و3 مرات فقط','A أو 1 أو 3','A ثلاث مرات بالضبط'],0,'{min,max}.'],
+ ['sym','الفرق بين `*` و `+`:',['* تسمح بصفر مرة، + تحتاج مرة على الأقل','+ تسمح بصفر مرة، * تحتاج مرة على الأقل','لا فرق','* لمحرف واحد و + لكلمة'],0,'* صفر أو أكثر، + مرة أو أكثر.'],
+ ['sym','`-?[0-9]+` لا تطابق كاملة:',['`-`','`-7`','`12`','`0`'],0,'+ تحتاج رقماً واحداً على الأقل.'],
+ ['sym','`^` في `^ab`:',['تطابق ab فقط في بداية السطر','تنفي ab','تطابق كل شيء عدا ab','تطابق ab في نهاية السطر'],0,'^ بأول التعبير = بداية السطر. النفي فقط داخل [ ].'],
+ ['sym','`faith|hope|charity`:',['تطابق أي كلمة من الثلاث','تطابق الثلاث متتالية','تطابق faith فقط','خطأ في flex'],0,'| عامل التخيير.'],
+ ['sym2','داخل علامات الاقتباس `" "`:',['الرموز الخاصة تفقد معناها، ما عدا سلاسل الهروب مثل \\n','كل شيء يحتفظ بمعناه','فقط النقطة تفقد معناها','لا يسمح بالأرقام'],0,'"a.b" تطابق a.b حرفياً، و "\\n" تبقى سطراً جديداً.'],
+ ['sym2','`a(bc|de)` تطابق:',['abc أو ade','abcde فقط','a أو bc أو de','abde'],0,'الأقواس تجمع البديلين.'],
+ ['sym2','`0/1` مع الدخل `02`:',['لا تطابق','تطابق 0','تطابق 02','تطابق 2'],0,'الـ 0 يجب أن يتبعه 1.'],
+ ['sym2','كم `/` مسموح في النمط الواحد؟',['واحدة فقط','اثنتان','أي عدد','ولا واحدة'],0,'لا يصح a/b/c.'],
+ ['cls','`[a,b]` تطابق:',['a أو , أو b','a أو b فقط','السلسلة a,b','من a إلى b'],0,'الفاصلة محرف عادي داخل الأقواس.'],
+ ['cls','`[a-z]` تطابق:',['حرفاً واحداً من a إلى z','السلسلة a-z','a أو - أو z','كل الحروف الصغيرة مرة واحدة'],0,'مجال، ومحرف واحد فقط.'],
+ ['cls','أين نضع `-` لتكون محرفاً عادياً داخل `[ ]`؟',['في البداية مثل [-+]','بين محرفين مثل [+-*]','لا يمكن أبداً','بعد ^ وقبل ]'],0,'بين محرفين تصير مجالاً.'],
+ ['cls','`[^ce]` تطابق:',['أي محرف ما عدا c و e','c و e فقط','سطراً يبدأ بـ c أو e','^ أو c أو e'],0,'^ بأول الأقواس = نفي.'],
+ ['lab','`[a-z]+` مع الدخل `De`:',['تطابق e فقط','تطابق De','لا تطابق شيئاً','تطابق D فقط'],0,'D كبيرة ليست ضمن a-z.'],
+ ['lab','`A{1,3}` مع الدخل `AAAAA` يقسمها flex:',['AAA ثم AA','AAAAA','A A A A A','AA AA A'],0,'يأخذ الأطول المسموح (3)، ثم يبدأ من جديد.'],
+ ['float','`[-+]?[0-9.]+` مشكلته أنه:',['يقبل ... و 1.2.3 لأن النقطة داخل الأقواس تتكرر','لا يقبل 5.5','لا يقبل الإشارة','لا يقبل الأعداد الصحيحة'],0,'مجموعة أرقام أو فواصل أو خليط، فنخرج النقطة خارج [ ] لتظهر مرة واحدة مع \\.'],
+ ['float','في `[0-9]+\\.[0-9]*` لماذا النقطة إجبارية؟',['لأن الأعداد الصحيحة قُبلت في الطرف الأيسر، ولو جعلناها ? لحصل غموض','لأن flex لا يقبل \\.?','لأن الأس يحتاجها','لأن [0-9]* لا يقبل الأرقام'],0,'5 كانت ستطابق الطرفين معاً.'],
+ ['float','ماذا يطابق `[-+]?[0-9]*\\.?[0-9]+`؟',['5 و 5.5 و .5 ولا يطابق 5. كاملة','5. فقط','كل شيء','لا يطابق .5'],0,'بعد النقطة يجب رقم واحد على الأقل. الحالة 5. نحلها بالطرف الثاني.'],
+ ['float','لماذا وضعنا `?` بعد قوس الأس الأخير؟',['لجعل الأس اختيارياً','لجعل الإشارة إجبارية','لقبول الأحرف','لتكرار الأس'],0,'العدد قد يأتي بدون E.'],
+ ['lang','أين يجب أن يبدأ التعبير المنتظم في سطره؟',['في بداية السطر تماماً بدون فراغ','بعد tab','بعد مسافة واحدة','في أي مكان'],0,'الفراغ قبله يفهم كجزء منه.'],
+ ['lang','أي مما يلي ليس طريقة لتمثيل اللغات المنتظمة؟',['CFG','التعابير المنتظمة','NFA','DFA'],0,'CFG للقواعد خارج السياق (المحلل القواعدي).'],
+ ['amb','قاعدة الطريق الأطول:',['التعبير الذي يطابق السلسلة الأطول له الأولوية','التعبير الأطول كتابة له الأولوية','المكتوب أولاً له الأولوية دائماً','التعبير الأقصر يفوز'],0,'الطول للنص المطابَق، لا لطول النمط.'],
+ ['amb','`ifstatment` مع قاعدتي identifiers و keyword if:',['متغير واحد لأنها أطول','if ثم statment','keyword فقط','خطأ'],0,'الطريق الأطول.'],
+ ['amb','تعبيران طابقا نفس السلسلة بنفس الطول:',['يفوز المكتوب أولاً','يفوز المكتوب آخراً','يفوز الأقصر كتابة','يعطي flex خطأ'],0,'قاعدة الأولوية.'],
+ ['amb','لماذا تضع اللغات الكلمات المحجوزة قبل تعريف المتغيرات؟',['حتى تفوز if كـ keyword عند تعادل الطول','حتى يسرع المحلل','لأن المتغيرات أطول','لأن flex يقرأ من الأسفل'],0,'IF_TOKEN بدل متغير اسمه if.'],
+ ['ex12','المثال 1، الدخل `980`:',['Number with multi digit','Number of one digit ثلاث مرات','identifier','Mystery character'],0,'[0-9]+ تطابق 3 محارف، أطول.'],
+ ['ex12','المثال 1، الدخل `while9`:',['keyword ثم Number of one digit','identifier ثم Number with multi digit','identifier فقط','keyword ثم Number with multi digit'],0,'تعادل while بين keyword و [a-z]+ وkeyword أولاً. و 9 تعادل بين [0-9] و [0-9]+ و [0-9] أولاً.'],
+ ['ex12','المثال 2، الدخل `while9`:',['identifier ثم Number with multi digit','keyword ثم Number of one digit','keyword ثم Number with multi digit','identifier ثم Number of one digit'],0,'بالمثال 2 القاعدتان [a-z]+ و [0-9]+ مكتوبتان أولاً.'],
+ ['ex12','المثال 2، الدخل `9`:',['Number with multi digit','Number of one digit','keyword','لا يطبع شيئاً'],0,'تعادل بالطول، و [0-9]+ مكتوبة أولاً.'],
+ ['ex12','`yytext` هو:',['متغير يحمل النص الذي تمت مطابقته','عدد المحارف المطابقة','اسم الملف','قاعدة افتراضية'],0,'نطبعه بـ %s.'],
+ ['fixes','كيف نكتب إشارة الأس الاختيارية بشكل يقبله flex؟',['(\\+|-)?','(+|-)?','(+-)?','{+|-}?'],0,'+ بعد ( مباشرة لا يوجد قبلها شيء تكرره: unrecognized rule.']],
+cards:[
+ ['.','أي محرف ما عدا \\n'],['[ ]','محرف واحد من داخل الأقواس'],['^','بداية السطر، أو نفي داخل [ ] بأولها'],['$','نهاية السطر'],['{1,3}','عدد مرات تكرار ما قبله: من 1 إلى 3'],
+ ['*','صفر أو أكثر'],['+','مرة أو أكثر'],['?','صفر أو مرة'],['|','تخيير: هذا أو ذاك'],['" "','حرفي، ما عدا سلاسل هروب C'],['( )','تجميع تعابير'],['/','سياق لاحق: 0/1'],
+ ['[a,b]','a أو , أو b'],['- داخل [ ]','مجال، إلا في البداية'],['الطريق الأطول','الأطول تطابقاً يفوز'],['قاعدة الأولوية','عند تعادل الطول: المكتوب أولاً'],
+ ['العدد الحقيقي',`[-+]?([0-9]*\\.?[0-9]+|[0-9]+\\.[0-9]*)((E|e)(\\+|-)?[0-9]+)?`],['تمثيل اللغات المنتظمة','RE، NFA، DFA']]};
+(()=>{const iso=s=>{s=s.split(/(`[^`]+`)/).map(p=>p[0]==='`'?'\u2066'+p.slice(1,-1)+'\u2069':p.replace(/[A-Za-z][\w =.&,;"%\-<>+]*(?:\([^()\u0600-\u06FF]*\)|\{[^\u0600-\u06FF]*\})+[;})]*/g,m=>'\u2066'+m+'\u2069')).join('');return /[\u0600-\u06FF\u2066]/.test(s)?s:'\u2066'+s+'\u2069'};DATA.why=DATA.why.map(a=>a.map(iso));DATA.cards=DATA.cards.map(a=>a.map(iso));DATA.quiz.forEach(q=>{q[1]=iso(q[1]);q[2]=q[2].map(iso);q[4]=iso(q[4])})})();
+</script>
+<script>
+/* Finds the code runs inside Arabic text that need a left-to-right wrapper: `cat >`, `-r`, `./k`, `n = fork()`, `Ctrl+C`, `D−`.
+   Returns [start, end] pairs. Plain words and sentence punctuation stay outside. Used by the page engine and by build.mjs. */
+const codeRuns=t=>{const out=[];
+  for(const m of t.matchAll(/[!-~−]+(?: [!-~−]+)*/g)){let at=m.index;
+    for(const piece of m[0].split(/(?<=[\w)][.:;!?]) (?=\S)/)){let s=piece,i=at;at+=piece.length+1;
+      for(let p=null;p!==s;){p=s;
+        const lead=s.match(/^(?:[,:;"'!?\s]+|[=+*\/−-] +)/)||(s[0]==='('&&!(s.includes(')')&&s.indexOf(')')<s.length-1)&&['(']);
+        if(lead){s=s.slice(lead[0].length);i+=lead[0].length}
+        s=s.replace(/(?: [=(]|[,:"'!?\s])+$/,'').replace(/\($/,'');
+        if(/\.$/.test(s)&&!/(^|[\s\/])\.+$/.test(s))s=s.slice(0,-1);
+        if(/;$/.test(s)&&!/[)\w];$/.test(s))s=s.slice(0,-1);
+        if(s.endsWith(')')&&s.split(')').length>s.split('(').length)s=s.slice(0,-1)}
+      if(s.length>1&&/[A-Za-z]|^[-+−]\d/.test(s)&&/[^A-Za-z0-9 ,]/.test(s))out.push([i,i+s.length])}}
+  return out};
+
+(()=>{
+'use strict';
+window.__errs=[];window.addEventListener('error',e=>{window.__errs.push(e.message);document.body.dataset.err=window.__errs.join(' | ')});
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const LEC=document.body.dataset.lecture;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(k,d){try{const v=localStorage.getItem(`study:${LEC}:${k}`);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(`study:${LEC}:${k}`,JSON.stringify(v))}catch(e){}}};
+const gget=(k,d)=>{try{const v=localStorage.getItem('study:'+k);return v==null?d:v}catch(e){return d}}, gset=(k,v)=>{try{localStorage.setItem('study:'+k,v)}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const P={search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ focus:'<path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/>',
+ print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/>',key:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',play:'<path d="M7 4v16l13-8z" fill="currentColor"/>',pause:'<path d="M7 4h4v16H7zM13 4h4v16h-4z" fill="currentColor"/>',
+ next:'<path d="M15 6l-6 6 6 6"/>',prev:'<path d="M9 6l6 6-6 6"/>',restart:'<path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/>',
+ hand:'<path d="M8 13V5a2 2 0 0 1 4 0v6M12 11V4a2 2 0 0 1 4 0v7M16 11V7a2 2 0 0 1 4 0v7a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3l-3-5a2 2 0 0 1 3-2l2 2"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',tree:'<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M12 11.5 5 16.5M12 11.5l7 5"/>',
+ wave:'<path d="M2 12h3l2-6 4 12 3-9 2 3h6"/>',route:'<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5"/>',
+ game:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15 12h.01M18 13h.01"/>',bits:'<rect x="3" y="7" width="4" height="10" rx="1"/><rect x="10" y="7" width="4" height="10" rx="1"/><rect x="17" y="7" width="4" height="10" rx="1"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'};
+const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
+$$('[data-i]').forEach(e=>e.outerHTML=icon(e.dataset.i));
+$('#bMenu').innerHTML=icon('menu');
+
+let tT;
+const hideToast=()=>$('#toast').classList.remove('show');
+function toast(msg,act,fn){$('#toastT').textContent=msg;const a=$('#toastA');a.innerHTML='';
+  if(act){const b=document.createElement('button');b.className='btn';b.textContent=act;b.onclick=()=>{fn();hideToast()};a.appendChild(b)}
+  $('#toast').classList.add('show');clearTimeout(tT);tT=setTimeout(hideToast,act?9000:2600)}
+
+function Seg(el,opts,val,onChange){el.setAttribute('role','radiogroup');let cur=String(val);
+  el.innerHTML=opts.map(([v,l])=>`<button type="button" role="radio" data-v="${esc(v)}">${l}</button>`).join('');
+  const btns=$$('button',el);
+  const set=(v,fire=true)=>{cur=String(v);btns.forEach(b=>{const on=b.dataset.v===cur;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
+    if(!btns.some(b=>b.tabIndex===0))btns[0].tabIndex=0;if(fire&&onChange)onChange(cur)};
+  btns.forEach((b,i)=>{b.onclick=()=>set(b.dataset.v);b.onkeydown=e=>{const d=e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0;if(!d)return;e.preventDefault();e.stopPropagation();const n=btns[(i+d+btns.length)%btns.length];n.focus();set(n.dataset.v)}});
+  set(cur,false);return{set,get:()=>cur}}
+
+/* theme */
+const root=document.documentElement;
+function applyTheme(p){const d=p==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;root.dataset.theme=d;root.dataset.pref=p;
+  const lab={auto:'تلقائي',light:'فاتح',dark:'داكن'}[p];const b=$('#bTheme');b.innerHTML=icon(p==='auto'?'auto':p==='dark'?'moon':'sun');b.title=`المظهر: ${lab} (T)`;b.setAttribute('aria-label',`المظهر: ${lab}`)}
+function cycleTheme(){const o=['auto','light','dark'];const n=o[(o.indexOf(root.dataset.pref||'auto')+1)%3];gset('theme',n);applyTheme(n);toast('المظهر: '+{auto:'تلقائي حسب الجهاز',light:'فاتح',dark:'داكن'}[n])}
+applyTheme(root.dataset.pref||'auto');
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if((root.dataset.pref||'auto')==='auto')applyTheme('auto')});
+$('#bTheme').onclick=cycleTheme;
+
+/* sections, nav, progress */
+const secs=$$('section.sec');
+const masterable=secs.filter(s=>!s.hasAttribute('data-nomaster'));
+let done=store.get('done',null);
+if(!done)done={};
+const visited=store.get('visited',{});
+const qstats=store.get('quiz',{});
+const secTitle=s=>s.dataset.title;
+let g='',navH='';secs.forEach(s=>{if(s.dataset.group!==g){g=s.dataset.group;navH+=`<div class="navgrp">${g}</div>`}
+  const no=$('.no',s);navH+=`<a class="navlink" href="#${s.id}" data-s="${s.id}"><span class="st"></span><span class="n">${no?no.textContent:''}</span><span>${secTitle(s)}</span></a>`});
+$('#nav').innerHTML=navH;
+$('#mapGrid').innerHTML=secs.filter(s=>s.id!=='map').map(s=>`<a href="#${s.id}"><b>${$('.no',s).textContent} ${secTitle(s)}</b><span>${s.dataset.group}</span></a>`).join('');
+masterable.forEach(s=>{const f=document.createElement('div');f.className='sf';const ix=secs.indexOf(s),prev=secs[ix-1],next=secs[ix+1];
+  f.innerHTML=`<label class="switch"><input type="checkbox" data-master="${s.id}">أتقنت هذا القسم</label><span class="spacer"></span>`+
+   (prev?`<a class="btn quiet" href="#${prev.id}">${icon('prev')}${secTitle(prev)}</a>`:'')+(next?`<a class="btn" href="#${next.id}">${secTitle(next)}${icon('next')}</a>`:'');
+  s.appendChild(f)});
+$$('[data-master]').forEach(cb=>{cb.checked=!!done[cb.dataset.master];cb.onchange=()=>setDone(cb.dataset.master,cb.checked)});
+function setDone(id,v){done[id]=v;store.set('done',done);const cb=$(`[data-master="${id}"]`);if(cb)cb.checked=v;refresh();if(v)toast('أتقنت: '+secTitle($('#'+id)))}
+function secAcc(id){let r=0,w=0;DATA.quiz.forEach((q,i)=>{if(q[0]===id&&qstats[i]){r+=qstats[i].r;w+=qstats[i].w}});return{r,w}}
+const isWeak=id=>{const a=secAcc(id);return a.r+a.w>=2&&a.r/(a.r+a.w)<.7};
+function refresh(){const n=masterable.length,d=masterable.filter(s=>done[s.id]).length;
+  $('#mDone').textContent=`${d}/${n}`;$('#ring').style.strokeDashoffset=113.1*(1-d/n);$('#progbar').style.width=(d/n*100)+'%';
+  let R=0,W=0;Object.values(qstats).forEach(s=>{R+=s.r;W+=s.w});
+  $('#mQuiz').textContent=R+W?`دقة الاختبار: ${Math.round(R/(R+W)*100)}% من ${R+W} جواب`:'دقة الاختبار: لا يوجد بعد';
+  $$('.navlink').forEach(a=>{const id=a.dataset.s;a.classList.toggle('done',!!done[id]);a.classList.toggle('visited',!!visited[id]);
+    const wk=isWeak(id);a.classList.toggle('weak',wk);a.title=wk?'قسم ضعيف بالاختبار: راجعه':''})}
+refresh();
+let curId=secs[0].id;
+function setCur(id){if(!id||!$('#'+id))return;curId=id;const s=$('#'+id);secs.forEach(x=>x.classList.toggle('cur',x.id===id));
+  $$('.navlink').forEach(a=>a.classList.toggle('active',a.dataset.s===id));
+  $('#curTitle').textContent=($('.no',s)?$('.no',s).textContent+'  ':'')+secTitle(s);
+  if(!visited[id]){visited[id]=1;store.set('visited',visited);refresh()}store.set('pos',id)}
+const io=new IntersectionObserver(es=>{if(document.body.classList.contains('focus'))return;es.forEach(e=>{if(e.isIntersecting)setCur(e.target.id)})},{rootMargin:'-35% 0px -60% 0px'});
+secs.forEach(s=>io.observe(s));
+setCur(curId);
+function go(id){const s=$('#'+id);if(!s)return;document.body.classList.remove('navopen');
+  if(document.body.classList.contains('focus')){setCur(id);scrollTo({top:0,behavior:'auto'})}else{s.scrollIntoView({behavior:RM?'auto':'smooth'});setCur(id)}
+  history.replaceState(null,'','#'+id)}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);if(!id||!$('#'+id))return;e.preventDefault();go(id)});
+const step=d=>{const i=secs.findIndex(s=>s.id===curId);go(secs[Math.min(secs.length-1,Math.max(0,i+d))].id)};
+$('#bMenu').onclick=()=>document.body.classList.toggle('navopen');$('#scrim').onclick=()=>document.body.classList.remove('navopen');
+function toggleFocus(){const on=document.body.classList.toggle('focus');$('#bFocus').setAttribute('aria-pressed',on);setCur(curId);if(on)scrollTo({top:0});else go(curId);toast(on?'وضع التركيز: قسم واحد بالشاشة. K للتالي، J للسابق، وزر القائمة يفتح الأقسام':'وضع التركيز متوقف')}
+$('#bFocus').onclick=toggleFocus;
+function setRecall(on){document.body.classList.toggle('recall',on);$('#bRecall').setAttribute('aria-pressed',on);
+  $$('[data-answer]').forEach(e=>{e.classList.remove('shown');if(on){e.tabIndex=0;e.setAttribute('role','button')}else{e.removeAttribute('tabindex');e.removeAttribute('role')}});gset('recall',on?'1':'0')}
+const toggleRecall=()=>{const on=!document.body.classList.contains('recall');setRecall(on);toast(on?'التسميع شغّال: اضغط أي جواب مخفي لتكشفه':'الأجوبة ظاهرة')};
+$('#bRecall').onclick=toggleRecall;
+if($('#cmpRecall'))$('#cmpRecall').onclick=()=>{setRecall(true);toast('التسميع شغّال. اضغط الخلايا بعد ما تقول الجواب')};
+document.addEventListener('click',e=>{if(!document.body.classList.contains('recall'))return;const a=e.target.closest('[data-answer]:not(.shown)');if(a){e.preventDefault();e.stopPropagation();a.classList.add('shown')}},true);
+document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.matches&&t.matches('[data-answer]:not(.shown)')&&document.body.classList.contains('recall')){e.preventDefault();t.classList.add('shown')}});
+if(gget('recall','0')==='1')setRecall(true);
+$('#bPrint').onclick=()=>window.print();
+addEventListener('beforeprint',()=>$$('details').forEach(d=>{d.dataset.wo=d.open?'1':'0';d.open=true}));
+addEventListener('afterprint',()=>$$('details').forEach(d=>{if(d.dataset.wo)d.open=d.dataset.wo==='1'}));
+
+/* overlays + palette */
+const openOv=id=>$('#'+id).classList.add('open'), closeAll=()=>$$('.ov').forEach(o=>o.classList.remove('open'));
+$$('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))closeAll()}));
+$('#bHelp').onclick=()=>openOv('help');
+const norm=s=>s.toLowerCase().replace(/[ً-ْٰـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+const IDX=[];secs.forEach(s=>{IDX.push({t:secTitle(s),sub:'قسم',id:s.id});$$('h3,.card h4,.fix h4,.lab-h .ttl',s).forEach(h=>IDX.push({t:h.textContent.trim(),sub:secTitle(s),el:h}))});
+DATA.why.forEach(w=>IDX.push({t:w[0],sub:'علّل وقارن',why:w[0]}));DATA.cards.forEach((c,i)=>IDX.push({t:c[0]+': '+c[1].slice(0,70),sub:'بطاقة حفظ',card:i}));
+IDX.forEach(x=>x.n=norm(x.t+' '+x.sub));
+let palSel=0,palList=[];
+function palRender(){const terms=norm($('#palIn').value.trim()).split(/\s+/).filter(Boolean);
+  palList=(terms.length?IDX.filter(x=>terms.every(t=>x.n.includes(t))):IDX.filter(x=>x.sub==='قسم')).slice(0,14);palSel=0;
+  $('#palRes').innerHTML=palList.length?palList.map((x,i)=>`<button data-i="${i}" class="${i?'':'on'}">${esc(x.t)}<small>${esc(x.sub)}</small></button>`).join(''):'<p class="muted" style="padding:8px 12px">ما في نتيجة. جرّب كلمة أقصر.</p>';
+  $$('#palRes button').forEach(b=>b.onclick=()=>palGo(+b.dataset.i))}
+function flash(el){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+function palGo(i){const x=palList[i];if(!x)return;closeAll();
+  if(x.id)return go(x.id);
+  if(x.why){go('why');const d=$$('#whyList details').find(d=>$('summary',d).textContent===x.why);if(d){d.open=true;setTimeout(()=>{d.scrollIntoView({block:'center'});flash(d)},RM?0:450)}return}
+  if(x.card!=null){go('cards');deckJump(x.card);return}
+  go(x.el.closest('section').id);setTimeout(()=>{x.el.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});flash(x.el)},RM?0:450)}
+function openPal(){openOv('pal');$('#palIn').value='';palRender();setTimeout(()=>$('#palIn').focus(),20)}
+$('#bSearch').onclick=openPal;$('#palIn').oninput=palRender;
+$('#palIn').onkeydown=e=>{const bs=$$('#palRes button');if(!bs.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();palSel=(palSel+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle('on',i===palSel));bs[palSel].scrollIntoView({block:'nearest'})}if(e.key==='Enter'){e.preventDefault();palGo(palSel)}};
+
+/* keyboard */
+let keyScope=null;
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPal();return}
+  if(e.key==='Escape'){closeAll();document.body.classList.remove('navopen');return}
+  if($('.ov.open'))return;
+  const t=e.target instanceof Element?e.target:document.body;if(t.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
+  const inBtn=t.matches('button,a,[role=button],[role=radio]');
+  if(keyScope&&keyScope(e,inBtn))return;
+  const k=e.key.toLowerCase();
+  if(k==='j')step(-1);else if(k==='k')step(1);else if(k==='t')cycleTheme();else if(k==='f')toggleFocus();else if(k==='h')toggleRecall();
+  else if(k==='m'){if(!$('#'+curId).hasAttribute('data-nomaster'))setDone(curId,!done[curId])}
+  else if(k==='/'){e.preventDefault();openPal()}else if(e.key==='?')openOv('help')});
+
+/* questions */
+function renderQ(host,q,{feedback=true,onAnswer}={}){const order=shuffle([0,1,2,3]);
+  host.innerHTML=`<div class="qq">${esc(q[1])}</div><div class="opts">${order.map((k,i)=>`<button class="opt" data-k="${k}"><span class="k">${i+1}</span><span>${esc(q[2][k])}</span></button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+  let answered=false;
+  const pick=b=>{if(answered)return;answered=true;const k=+b.dataset.k,ok=k===q[3];
+    if(feedback){b.classList.add(ok?'ok':'no');if(!ok)$$('.opt',host).find(x=>+x.dataset.k===q[3]).classList.add('ok');
+      const fb=$('.fb',host);fb.className='fb '+(ok?'ok':'no');fb.innerHTML=`<b class="h">${ok?'صح':'الجواب: '+esc(q[2][q[3]])}</b>${esc(q[4])}`}
+    else b.classList.add('sel');
+    $$('.opt',host).forEach(x=>x.disabled=true);onAnswer&&onAnswer(ok,k)};
+  $$('.opt',host).forEach(b=>b.onclick=()=>pick(b));
+  return{pickNum:n=>{const b=$$('.opt',host)[n-1];if(b)pick(b)}}}
+function record(i,ok){const s=qstats[i]||{r:0,w:0};ok?s.r++:s.w++;qstats[i]=s;store.set('quiz',qstats);refresh()}
+
+/* mini-checks */
+masterable.forEach(s=>{const pool=DATA.quiz.map((q,i)=>[q,i]).filter(([q])=>q[0]===s.id);if(pool.length<2)return;
+  const box=document.createElement('div');box.className='mc no-print';s.insertBefore(box,$('.sf',s));
+  const run=()=>{const pick=shuffle(pool).slice(0,2);let got=0,n=0;
+    box.innerHTML=`<div class="mch"><b>تحقق سريع</b><span class="muted small">جاوب السؤالين صح ليتعلّم القسم «متقن».</span><span class="spacer"></span><button class="btn quiet" data-re>أسئلة أخرى</button></div><div class="mcq"></div><div class="mcq"></div><div class="mcr" aria-live="polite"></div>`;
+    $('[data-re]',box).onclick=run;
+    $$('.mcq',box).forEach((h,j)=>renderQ(h,pick[j][0],{onAnswer:ok=>{record(pick[j][1],ok);n++;if(ok)got++;if(n===2){
+      $('.mcr',box).innerHTML=got===2?`<span class="verdict ok">2 من 2. علّمت القسم «متقن».</span>`:`<span class="verdict no">${got} من 2. راجع القسم ثم جرّب أسئلة أخرى.</span>`;if(got===2&&!done[s.id])setDone(s.id,true)}}}))};
+  run()});
+
+/* mini games */
+function miniGame(host,scoreEl,items,optsFor){let order=shuffle(items),i=0,sc=0,an=0;
+  const show=()=>{const [q,a,e]=order[i];const opts=optsFor(a);
+    host.innerHTML=`<div class="qmeta">${i+1} من ${order.length}</div><div class="qq">${q}</div><div class="opts">${opts.map((o,j)=>`<button class="opt" data-o="${o}"><span class="k">${j+1}</span><span class="en">${o}</span></button>`).join('')}</div><div class="fb" aria-live="polite"></div><div class="row end"><button class="btn" data-nx disabled>التالي</button></div>`;
+    const nx=$('[data-nx]',host);
+    $$('.opt',host).forEach(b=>b.onclick=()=>{const ok=b.dataset.o===a;an++;if(ok)sc++;b.classList.add(ok?'ok':'no');if(!ok)$$('.opt',host).find(x=>x.dataset.o===a).classList.add('ok');
+      $$('.opt',host).forEach(x=>x.disabled=true);const fb=$('.fb',host);fb.className='fb '+(ok?'ok':'no');fb.innerHTML=`<b class="h">${ok?'صح':'الجواب: '+a}</b>${e}`;
+      scoreEl.textContent=`${sc} من ${an}`;nx.disabled=false;nx.focus({preventScroll:true})});
+    nx.onclick=()=>{i++;if(i>=order.length){host.innerHTML=`<p class="qq">انتهت الجولة: ${sc} من ${an}.</p><button class="btn pri" data-again>جولة جديدة</button>`;$('[data-again]',host).onclick=()=>{order=shuffle(items);i=0;sc=0;an=0;scoreEl.textContent='';show()};return}show()}};
+  show()}
+/* Flex simulator for the compilers course. Works in the browser and in node (test.cjs).
+   parseL(src) reads a .l file: definitions, declared int variables, enum values, rules.
+   runL(model, input, opt) scans like flex: every rule tries the longest match at the cursor, the longest wins,
+   a tie goes to the rule written first, a char no rule matches is printed as is (ECHO).
+   opt.main: 'once' (yylex() called one time), 'loop' (while((tok=yylex())!=0)), with opt.onTok(tok,vars) and opt.after(vars).
+   opt.tie 'last', opt.pick 'first'|'shortest', opt.echo false: wrong behaviours, used to build wrong answers. */
+const LEX=(()=>{
+const JSMETA=/[\\^$.|?*+()[\]{}\/]/;
+const lit=c=>JSMETA.test(c)?'\\'+c:c;
+const ESC={n:'\n',t:'\t',r:'\r',f:'\f',v:'\v',b:'\b',a:'\x07','0':'\0'};
+/* split a rule line into pattern and action: the pattern ends at the first blank outside quotes and brackets */
+function splitRule(line){let i=0,q=false,b=false;for(;i<line.length;i++){const c=line[i];if(c==='\\'){i++;continue}if(q){if(c==='"')q=false;continue}if(b){if(c===']')b=false;continue}if(c==='"')q=true;else if(c==='['){b=true;if(line[i+1]===']'||(line[i+1]==='^'&&line[i+2]===']'))i++}else if(c===' '||c==='\t')break}return[line.slice(0,i),line.slice(i).trim()]}
+/* flex pattern to JS regex source. Returns {src, bol, eol, tail} or throws Error with an Arabic message */
+function fx2js(p,defs,depth=0){if(depth>8)throw Error('تعريف يستدعي نفسه');let o='',i=0,bol=false,eol=false,tail=null;
+  if(p[0]==='^'){bol=true;i=1}
+  for(;i<p.length;i++){const c=p[i];
+    if(c==='\\'){const d=p[++i];if(d===undefined)throw Error('\\ في نهاية النمط');o+=d in ESC?ESC[d]:lit(d);continue}
+    if(c==='"'){let s='';i++;while(i<p.length&&p[i]!=='"'){if(p[i]==='\\'){const d=p[++i];s+=d in ESC?ESC[d]:d}else s+=p[i];i++}if(i>=p.length)throw Error('علامة " بلا إغلاق');o+='(?:'+[...s].map(lit).join('')+')';continue}
+    if(c==='['){let j=i+1;if(p[j]==='^')j++;if(p[j]===']')j++;while(j<p.length&&p[j]!==']'){if(p[j]==='\\')j++;j++}if(j>=p.length)throw Error('[ بلا إغلاق');
+      let body=p.slice(i+1,j);/* flex reads \X inside a class as the char X unless X is a C escape */
+      body=body.replace(/\\(.)/g,(m,d)=>d in ESC?(d==='n'?'\\n':d==='t'?'\\t':d==='r'?'\\r':m):'\\'+d);
+      try{new RegExp('['+body+']')}catch(e){throw Error('مجال معكوس داخل [ ]: negative range in character class')}
+      o+='['+body+']';i=j;continue}
+    if(c==='.'){o+='[^\\n]';continue}
+    if(c==='{'){const j=p.indexOf('}',i);if(j<0)throw Error('{ بلا إغلاق');const in_=p.slice(i+1,j);
+      if(/^\d+(,\d*)?$/.test(in_)){o+='{'+in_+'}'}else if(/^[A-Za-z_]\w*$/.test(in_)){if(!(in_ in defs))throw Error(`الاسم ${in_} غير معرّف بقسم التعريفات`);o+='(?:'+fx2js(defs[in_],defs,depth+1).src+')'}else throw Error('محتوى { } غير مفهوم');i=j;continue}
+    if(c==='$'&&i===p.length-1){eol=true;continue}
+    if(c==='/'){if(tail!==null)throw Error('/ مرتين: trailing context used twice');tail=o;o='';continue}
+    if('()|*+?'.includes(c)){o+=c;continue}
+    o+=lit(c)}
+  let src=o,tl=null;if(tail!==null){src=tail;tl=o}
+  for(const s of[src,tl])if(s!==null)try{new RegExp(s)}catch(e){throw Error('النمط غير صالح: unrecognized rule')}
+  return{src,bol,eol,tail:tl}}
+/* C helpers */
+const unq=s=>{let o='';for(let i=1;i<s.length-1;i++){if(s[i]==='\\'){const d=s[++i];o+=d in ESC?ESC[d]:d}else o+=s[i]}return o};
+function splitTop(s,sep){const o=[];let d=0,q=false,c0=0;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='\\')i++;else if(c===q)q=false;continue}if(c==='"'||c==="'")q=c;else if('({['.includes(c))d++;else if(')}]'.includes(c))d--;else if(c===sep&&!d){o.push(s.slice(c0,i));c0=i+1}}o.push(s.slice(c0));return o.map(x=>x.trim())}
+function parseL(src){src=src.replace(/\r/g,'');const L=src.split('\n'),defs={},vars={},en={},rules=[],errs=[];let sec=1,inC=false,lnStart=0;
+  for(let k=0;k<L.length;k++){const raw=L[k],t=raw.trim(),no=k+1;
+    if(sec<3&&raw.startsWith('%%')){sec++;continue}
+    if(sec===1){if(t==='%{'){inC=true;continue}if(t==='%}'){inC=false;continue}
+      if(inC||/^\s/.test(raw)){const c=raw.replace(/\/\*.*?\*\//g,'');for(const m of c.matchAll(/\bint\s+([^;]+);/g))splitTop(m[1],',').forEach(d=>{const z=d.match(/^(\w+)\s*(?:=\s*(-?\d+))?$/);if(z)vars[z[1]]=+(z[2]||0)});continue}
+      if(!t||t.startsWith('/*'))continue;const m=raw.match(/^([A-Za-z_][\w-]*)\s+(\S.*)$/);if(m)defs[m[1]]=m[2].trim();continue}
+    if(sec===2){if(!t||/^\s/.test(raw))continue;let[pat,act]=splitRule(raw);
+      if(act.startsWith('{')){let d=0,j=0,s=act;for(;;){for(;j<s.length;j++){if(s[j]==='{')d++;else if(s[j]==='}'){d--;if(!d)break}}if(!d||k+1>=L.length)break;s+='\n'+L[++k];}act=s.slice(0,j+1)}
+      const r={no,pat,act};try{Object.assign(r,fx2js(pat,defs))}catch(e){r.err=e.message;errs.push(`سطر ${no}: ${e.message}`)}rules.push(r)}}
+  /* enum yytokentype { A = 1, B, ... } */
+  const em=src.match(/enum\s+\w*\s*\{([^}]*)\}/);if(em){let v=0;splitTop(em[1].replace(/\/\*.*?\*\//g,''),',').filter(Boolean).forEach(x=>{const z=x.match(/^(\w+)\s*(?:=\s*(-?\d+))?$/);if(z){if(z[2]!=null)v=+z[2];en[z[1]]=v++}})}
+  if(/\byylval\b/.test(src)&&!('yylval' in vars))vars.yylval=0;
+  return{rules,defs,vars,en,errs}}
+/* longest match of one rule at pos. returns length or -1 */
+function matchAt(r,s,pos,cache){if(r.err)return-1;if(r.bol&&pos>0&&s[pos-1]!=='\n')return-1;
+  const re=cache.get(r)||(cache.set(r,{a:new RegExp('^(?:'+r.src+')$'),t:r.tail!==null?new RegExp('^(?:'+r.tail+')'):null}),cache.get(r));
+  for(let L=s.length-pos;L>=1;L--){const piece=s.substr(pos,L);if(!re.a.test(piece))continue;const nx=s[pos+L];if(r.eol&&!(nx===undefined||nx==='\n'))continue;if(re.t&&!re.t.test(s.slice(pos+L)))continue;return L}return-1}
+/* run statements of one action. ctx: {yytext, vars, en, out(str)} returns {ret} when the action returns */
+function evalX(x,c){x=x.trim();let m;
+  if(/^-?\d+$/.test(x))return+x;if(/^'.'$/.test(x))return x.charCodeAt(1);if(x[0]==='"')return unq(x);
+  if(x==='yytext')return c.yytext;if(x==='*yytext'||x==='yytext[0]')return{ch:c.yytext[0]};if(x==='yyleng')return c.yytext.length;
+  if((m=x.match(/^atoi\s*\(\s*yytext\s*\)$/)))return parseInt(c.yytext,10)||0;if((m=x.match(/^strlen\s*\(\s*yytext\s*\)$/)))return c.yytext.length;
+  if(x in c.en)return c.en[x];if(x in c.vars)return c.vars[x];if(/^\w+$/.test(x))throw Error(`المتحول ${x} غير معرّف`);
+  if((m=x.match(/^(.+?)\s*([+\-])\s*(\w+)$/))){const a=num(evalX(m[1],c)),b=num(evalX(m[3],c));return m[2]==='+'?a+b:a-b}
+  throw Error(`المحاكي لا يفهم ${x}`)}
+const num=v=>typeof v==='object'?v.ch.charCodeAt(0):typeof v==='string'?(parseInt(v,10)||0):v;
+function fmt(f,args){let k=0;return f.replace(/%(-?\d*)([sdcf%])/g,(m,w,t)=>{if(t==='%')return'%';let v=args[k++];if(v===undefined)return'';let s;
+  if(t==='s')s=typeof v==='object'?v.ch:String(v);else if(t==='c')s=typeof v==='object'?v.ch:typeof v==='number'?String.fromCharCode(v):String(v)[0]||'';else if(t==='d')s=String(num(v));else s=num(v).toFixed(6);
+  const n=Math.abs(+w||0);return w.startsWith('-')?s.padEnd(n):s.padStart(n)})}
+function runAct(act,c){let a=act.trim();if(a==='|')return{};if(a.startsWith('{'))a=a.slice(1,-1);a=a.replace(/\/\*[\s\S]*?\*\//g,'');
+  for(const st of splitTop(a,';').filter(Boolean)){let m;
+    if((m=st.match(/^printf\s*\(([\s\S]*)\)$/))){const ar=splitTop(m[1],',');c.out(fmt(unq(ar[0]),ar.slice(1).map(x=>evalX(x,c))));continue}
+    if(st==='ECHO'){c.out(c.yytext);continue}
+    if((m=st.match(/^return\s*(.*)$/))){return{ret:num(evalX(m[1]||'0',c))}}
+    if((m=st.match(/^(\w+)\s*(\+\+|--)$/))||(m=st.match(/^(\+\+|--)\s*(\w+)$/))){const v=m[1].startsWith('+')||m[1].startsWith('-')?m[2]:m[1],op=m[1]===v?m[2]:m[1];if(!(v in c.vars))throw Error(`المتحول ${v} غير معرّف`);c.vars[v]+=op==='++'?1:-1;continue}
+    if((m=st.match(/^(\w+)\s*([+\-]?=)\s*(.+)$/))){const v=m[1];if(!(v in c.vars))throw Error(`المتحول ${v} غير معرّف`);const x=num(evalX(m[3],c));c.vars[v]=m[2]==='='?x:m[2]==='+='?c.vars[v]+x:c.vars[v]-x;continue}
+    throw Error(`المحاكي لا يفهم التعليمة: ${st}`)}
+  return{}}
+/* one call of the scanner over the whole input */
+function runL(model,input,opt={}){const R=model.rules,cache=new Map(),vars={...model.vars},steps=[];let out='',pos=0,err=null;const main=opt.main||'once';
+  const push=s=>{out+=s;if(steps.length)steps[steps.length-1].out+=s};
+  while(pos<input.length){const cands=R.map((r,i)=>({i,len:matchAt(r,input,pos,cache)}));const ok=cands.filter(c=>c.len>0);let win=null,why='';
+    if(ok.length){let pool;if(opt.pick==='first')pool=[ok[0]];else{const best=opt.pick==='shortest'?Math.min(...ok.map(c=>c.len)):Math.max(...ok.map(c=>c.len));pool=ok.filter(c=>c.len===best)}
+      win=opt.tie==='last'?pool[pool.length-1]:pool[0];
+      why=ok.length===1?'one':pool.length>1?'tie':'long';}
+    let a=win?win.i:-1;while(a>=0&&R[a].act.trim()==='|'&&a<R.length-1)a++;
+    const len=win?win.len:1,yytext=input.substr(pos,len),st={pos,len,rule:win?win.i:-1,act:a,why,cands,yytext,out:'',ret:null};steps.push(st);pos+=len;
+    if(!win){if(opt.echo!==false)push(yytext);continue}
+    let r;try{r=runAct(R[a].act,{yytext,vars,en:model.en,out:push})}catch(e){err=e.message;break}
+    if(r.ret!==undefined){st.ret=r.ret;if(main==='once'){st.stop=true;break}if(opt.onTok)push(opt.onTok(r.ret,vars,model.en))}
+    st.vars={...vars}}
+  if(!err&&opt.after)push(opt.after(vars));
+  return{out,steps,vars,err,rest:input.slice(pos)}}
+/* rules that never win on a sample of short strings: what flex reports as "rule cannot be matched" */
+function deadRules(model){const R=model.rules,cache=new Map();const al=new Set(['a','z','A','1','9',' ','\t','\n','.','+','-','*','/','(',')','|','#','x','e','E']);const words=new Set();
+  R.forEach(r=>{for(const m of r.pat.matchAll(/"([^"]*)"/g)){words.add(m[1]);[...m[1]].forEach(c=>al.add(c))}for(const c of r.pat.replace(/\\./g,''))if(/[\w+\-*\/|().]/.test(c))al.add(c)});
+  const A=[...al],S=new Set([...words,...A]);for(const a of A)for(const b of A){S.add(a+b);for(const w of words)S.add(w+b)}
+  const won=new Set();for(const s of S){const c=R.map((r,i)=>({i,len:matchAt(r,s,0,cache)})).filter(x=>x.len>0);if(!c.length)continue;const b=Math.max(...c.map(x=>x.len));won.add(c.find(x=>x.len===b).i)}
+  return R.map((r,i)=>i).filter(i=>!won.has(i)&&!R[i].err&&R[i].act.trim()!=='|').map(i=>R[i].no)}
+/* visible form of a string: newline, tab, space */
+const vis=s=>s.replace(/\n/g,'↵').replace(/\t/g,'⇥').replace(/ /g,'␣');
+return{parseL,runL,deadRules,fx2js,vis,splitRule}})();
+
+/* The course's flex programs, as full .l files that real flex accepts.
+   main/onTok/after mirror the C main() so the simulator prints what the real program prints.
+   test.cjs runs each one with real flex (WSL) and with the simulator and compares. */
+const PROGS={
+first:{name:'first.l',from:'عملي 3، مثال 1',main:'once',inputs:['+\n-\n*\n|\nhello\n**\nbenz*\n','12+3\n','7 / x\n'],
+src:`%%
+"+"	{ printf("PLUS\\n"); }
+"-"	{ printf("MINUS\\n"); }
+"*"	{ printf("MULT\\n"); }
+"/"	{ printf("DIVIDE\\n"); }
+"|"	{ printf("ABS\\n"); }
+[0-9]+	{ printf("NUMBER %s\\n", yytext); }
+\\n	{ printf("NEWLINE\\n"); }
+[ \\t]	{ }
+.	{ printf("Mystery character %s\\n", yytext); }
+%%
+int main(int argc, char **argv)
+{
+	yylex();
+	return 0;
+}
+int yywrap(void)
+{
+	return 1;
+}`},
+dotfirst:{name:'dotfirst.l',from:'عملي 3: ماذا لو وضعنا النقطة أولاً؟',main:'once',inputs:['+ 12\n','a*\n'],
+src:`%%
+.	{ printf("Mystery character %s\\n", yytext); }
+"+"	{ printf("PLUS\\n"); }
+"-"	{ printf("MINUS\\n"); }
+"*"	{ printf("MULT\\n"); }
+"/"	{ printf("DIVIDE\\n"); }
+"|"	{ printf("ABS\\n"); }
+[0-9]+	{ printf("NUMBER %s\\n", yytext); }
+\\n	{ printf("NEWLINE\\n"); }
+[ \\t]	{ }
+%%
+int main(int argc, char **argv)
+{
+	yylex();
+	return 0;
+}
+int yywrap(void)
+{
+	return 1;
+}`},
+second:{name:'second.l',from:'عملي 3، مثال 2',main:'once',inputs:['+\n','x 5 +\n','  42\n'],
+src:`%{
+enum yytokentype { NUMBER = 1, ADD, SUB, MUL, DIV, ABS, EOL };
+int yylval;
+%}
+%%
+"+"	{ return ADD; }
+"-"	{ return SUB; }
+"*"	{ return MUL; }
+"/"	{ return DIV; }
+"|"	{ return ABS; }
+[0-9]+	{ yylval = atoi(yytext); return NUMBER; }
+\\n	{ return EOL; }
+[ \\t]	{ /* ignore whitespace */ }
+.	{ printf("invalid character %c\\n", *yytext); }
+%%
+main(int argc, char **argv)
+{
+	yylex();
+}
+int yywrap(void)
+{
+	return 1;
+}`},
+loop:{name:'second-loop.l',from:'عملي 3: yylex() داخل حلقة',main:'loop',inputs:['12+5\n','7 * 30\n|x|\n'],
+onTok:(t,v,en)=>t===en.NUMBER?` = ${v.yylval}\n`:'',
+src:`%{
+enum yytokentype { NUMBER = 1, ADD, SUB, MUL, DIV, ABS, EOL };
+int yylval;
+%}
+%%
+"+"	{ return ADD; }
+"-"	{ return SUB; }
+"*"	{ return MUL; }
+"/"	{ return DIV; }
+"|"	{ return ABS; }
+[0-9]+	{ yylval = atoi(yytext); return NUMBER; }
+\\n	{ return EOL; }
+[ \\t]	{ /* ignore whitespace */ }
+.	{ printf("invalid character %c\\n", *yytext); }
+%%
+int main(int argc, char **argv)
+{
+	int tok;
+	while ((tok = yylex()) != 0) {
+		if (tok == NUMBER) {
+			printf(" = %d\\n", yylval);
+		}
+	}
+	return 0;
+}
+int yywrap(void)
+{
+	return 1;
+}`},
+tokens:{name:'second2.l',from:'عملي 3، لقطة second2.l (الكود غير منشور، هذه نسخة تعطي نفس الخرج)',main:'loop',inputs:['+\n*\nBENZ\n','5+12\n'],
+onTok:t=>`${t}\n`,
+src:`%{
+enum yytokentype { NUMBER = 258, ADD, SUB, MUL, DIV, ABS, EOL };
+int yylval;
+%}
+%%
+"+"	{ return ADD; }
+"-"	{ return SUB; }
+"*"	{ return MUL; }
+"/"	{ return DIV; }
+"|"	{ return ABS; }
+[0-9]+	{ yylval = atoi(yytext); return NUMBER; }
+\\n	{ return EOL; }
+[ \\t]	{ }
+.	{ printf("Mystery character %c\\n", *yytext); }
+%%
+int main(int argc, char **argv)
+{
+	int tok;
+	while ((tok = yylex()) != 0) {
+		printf("%d\\n", tok);
+	}
+	return 0;
+}
+int yywrap(void)
+{
+	return 1;
+}`},
+defs:{name:'defs.l',from:'عملي 3: قسم التعريفات DIGIT و OPR',main:'loop',inputs:['12+(3)\n','4 * 50\n'],
+onTok:(t,v,en)=>t===en.INTEGER?`INTEGER ${v.yylval}\n`:`token ${t}\n`,
+src:`%{
+#include <stdio.h>
+enum yytokentype { INTEGER = 258 };
+int yylval;
+%}
+DIGIT	[0-9]
+OPR	[-+*/()]
+%%
+{DIGIT}+	{ yylval = atoi(yytext); return INTEGER; }
+{OPR}	{ return *yytext; }
+[ \\t\\n]	{ }
+%%
+int main(int argc, char **argv)
+{
+	int tok;
+	while ((tok = yylex()) != 0) {
+		if (tok == INTEGER) printf("INTEGER %d\\n", yylval);
+		else printf("token %d\\n", tok);
+	}
+	return 0;
+}
+int yywrap(void)
+{
+	return 1;
+}`},
+third:{name:'third.l',from:'عملي 3، مثال 3',main:'once',inputs:['Nadia\nRuba henawi\n98\n76\nBlue Bits\nHello\n','Hi there!\nok\n'],
+after:v=>`Lines: ${String(v.lines).padStart(3)}  Words: ${String(v.words).padStart(3)}  Chars: ${String(v.chars).padStart(3)}\n`,
+src:`%{
+#include "string.h"
+int words = 0; int chars = 0; int lines = 0;
+%}
+%%
+[a-zA-Z]+	{ words++; chars += strlen(yytext); }
+\\n	{ lines++; chars++; }
+.	{ chars++; }
+%%
+int yywrap()
+{
+	return 1;
+}
+main(int argc, char **argv)
+{
+	yylex();
+	printf("Lines: %3d  Words: %3d  Chars: %3d\\n", lines, words, chars);
+}`},
+ex1:{name:'example1.l',from:'عملي 2، Simple Example 1',main:'once',inputs:['980\n','while9\n','if\n','x\n'],
+src:`%%
+[0-9]	{ printf("Number of one digit\\n"); }
+[0-9]+	{ printf("Number with multi digit\\n"); }
+"if"|"while"	{ printf("keyword\\n"); }
+[a-z]+	{ printf("identifier\\n"); }
+.	{ printf("Mystery character %s\\n", yytext); }
+%%
+int main(void)
+{
+	yylex();
+	return 0;
+}
+int yywrap(void)
+{
+	return 1;
+}`},
+ex2:{name:'example2.l',from:'عملي 2، Simple Example 2',main:'once',inputs:['990\n','while9\n','9\n','if\n'],
+src:`%%
+[0-9]+	{ printf("Number with multi digit\\n"); }
+[0-9]	{ printf("Number of one digit\\n"); }
+[a-z]+	{ printf("identifier\\n"); }
+"if"|"while"	{ printf("keyword\\n"); }
+.	{ printf("Mystery character %s\\n", yytext); }
+%%
+int main(void)
+{
+	yylex();
+	return 0;
+}
+int yywrap(void)
+{
+	return 1;
+}`}};
+
+/* Compiler course widgets. They use lex.js, progs.js and the page engine ($, $$, esc, shuffle, Seg, store).
+   LexLab: step through a flex program.  RxLab: try one pattern.  OutDrill: endless "what is the output" questions.
+   Exam / qView: mock exam (same behaviour as the operations research kit). Order: put steps in order. */
+const rndI=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pickR=a=>a[rndI(0,a.length-1)];
+const VM={'\n':'↵','\t':'⇥',' ':'␣'},visH=s=>[...s].map(c=>c in VM?`<b class="nl">${VM[c]}</b>`:esc(c)).join('');
+const outH=s=>s===''?'<span class="muted">(لا يُطبع شيء)</span>':esc(s.replace(/\n$/,''));
+/* code view of a .l file; rule lines carry data-r */
+function lCode(src,model){const rl={};model.rules.forEach((r,i)=>rl[r.no]=i);let sec=1;return src.split('\n').map((l,k)=>{const no=k+1;if(l.startsWith('%%'))sec++;
+  let h=esc(l).replace(/\t/g,'    ');h=h.replace(/(\/\*.*?\*\/)/g,'<span class="cm">$1</span>');if(/^\s*(%%|%\{|%\})/.test(l))h=`<span class="kw">${h}</span>`;
+  else if(no in rl){const[p,a]=LEX.splitRule(l);h=`<span class="pt">${esc(p)}</span>${esc(l.slice(p.length)).replace(/\t/g,'    ').replace(/(\/\*.*?\*\/)/g,'<span class="cm">$1</span>')}`}
+  return`<span class="ln${no in rl?' rl':''}" ${no in rl?`data-r="${rl[no]}"`:''}><span class="lnno">${no}</span>${h||' '}</span>`}).join('')}
+function LexLab(host,{progs=Object.keys(PROGS),prog,input,edit=true,note=''}={}){let key=prog||progs[0],P,M,src,run,k=-1;
+  host.classList.add('lab','lx');
+  host.innerHTML=`<div class="lab-h"><span class="ttl">محاكي Flex</span>${progs.length>1?'<div class="seg" data-p></div>':''}</div>${note?`<p class="small muted">${note}</p>`:''}
+  <div class="lx-g"><div class="lx-src"><div class="lx-h"><b data-n></b><span class="muted small" data-from></span><span class="spacer"></span>${edit?'<button class="btn quiet" data-ed>عدّل الكود</button>':''}</div>
+   <pre class="code lx-code" data-code></pre><textarea class="lx-ta" data-ta hidden spellcheck="false" dir="ltr" aria-label="كود flex"></textarea><div class="lx-warn" data-w></div></div>
+  <div class="lx-run"><label class="small" for="">الدخل: كل سطر تكتبه بالـ cmd ينتهي بـ Enter (↵)</label><textarea class="lx-in" data-in rows="3" spellcheck="false" dir="ltr" aria-label="الدخل"></textarea>
+   <div class="row lx-chips" data-chips></div>
+   <div class="row"><button class="btn pri" data-st>خطوة</button><button class="btn" data-all>شغّل للآخر</button><button class="btn quiet" data-rs>من البداية</button></div>
+   <div class="lx-tape" data-tape dir="ltr"></div><div class="lx-why" data-why></div>
+   <div class="lx-h"><b>الخرج على الشاشة</b></div><pre class="lx-out" data-out dir="ltr"></pre><div class="small" data-vars></div></div></div>`;
+  const $h=s=>$(s,host),inp=$h('[data-in]');
+  const load=(kk,keepIn)=>{key=kk;P=PROGS[key];src=P.src;$h('[data-n]').textContent=P.name;$h('[data-from]').textContent=P.from;if(!keepIn)inp.value=input&&kk===(prog||progs[0])?input:P.inputs[0];
+    $h('[data-chips]').innerHTML='<span class="small muted">جرّب:</span>'+P.inputs.map((x,i)=>`<button class="chip" data-x="${i}" dir="ltr">${visH(x)}</button>`).join('');$$('[data-x]',host).forEach(b=>b.onclick=()=>{inp.value=P.inputs[+b.dataset.x];reset()});parse()};
+  const parse=()=>{M=LEX.parseL(src);$h('[data-code]').innerHTML=lCode(src,M);const d=M.errs.length?[]:LEX.deadRules(M);
+    $h('[data-w]').innerHTML=M.errs.length?`<div class="co warn"><span class="t">flex يرفض الملف</span><span dir="ltr">${esc(M.errs.join(' / '))}</span></div>`:d.length?`<div class="co warn"><span class="t">تحذيرات flex</span>${d.map(n=>`<div dir="ltr" class="mono">${esc(P.name)}:${n}: warning, rule cannot be matched</div>`).join('')}<div>هذه القواعد لن تُنفذ أبداً: قاعدة قبلها تطابق نفس النص وبطول أكبر أو مساوٍ.</div></div>`:'';reset()};
+  const reset=()=>{if(M.errs.length){run=null;k=-1;draw();return}let x=inp.value;run=LEX.runL(M,x,P);k=-1;draw()};
+  const draw=()=>{const code=$h('[data-code]');$$('.ln',code).forEach(l=>l.classList.remove('cur','cand'));const tape=$h('[data-tape]'),why=$h('[data-why]'),out=$h('[data-out]'),v=$h('[data-vars]');
+    if(!run){tape.innerHTML='';why.innerHTML='';out.textContent='';v.textContent='';return}if(run.err&&k>=run.steps.length-1){why.innerHTML=`<div class="co warn">${esc(run.err)}</div>`}
+    const x=inp.value,S=run.steps,s=S[k],pos=s?s.pos+s.len:0;
+    tape.innerHTML=[...x].map((c,i)=>`<span class="${s&&i>=s.pos&&i<s.pos+s.len?'now':i<pos?'used':''}">${visH(c)}</span>`).join('')+(k>=S.length-1&&!run.rest?'<span class="eof">EOF</span>':'');
+    let o='';for(let i=0;i<=k;i++)o+=S[i].out;out.innerHTML=k<0?'<span class="muted" dir="rtl">اضغط «خطوة»</span>':outH(o)||'';
+    if(k<0){why.innerHTML=`<p class="small muted">yylex() تبدأ من أول محرف. كل خطوة: كل القواعد تحاول تطابق من مكان المؤشر، ونختار الفائز.</p>`;v.textContent='';return}
+    $$('.ln',code).forEach(l=>{const r=+l.dataset.r;if(!l.dataset.r)return;const c=s.cands[r];if(c&&c.len>0)l.classList.add('cand');if(r===s.rule)l.classList.add('cur')});
+    const ok=s.cands.filter(c=>c.len>0),rows=M.rules.map((r,i)=>{const c=s.cands[i];return`<tr class="${i===s.rule?'win':c.len>0?'hit':''}"><td><span class="mono">${esc(r.pat)}</span></td><td>${c.len>0?`<span dir="ltr" class="mono">${visH(x.substr(s.pos,c.len))}</span> (${c.len})`:'لا تطابق'}</td><td>${i===s.rule?'الفائز':''}</td></tr>`}).join('');
+    const W=s.rule<0?'لا توجد قاعدة تطابق هذا المحرف. flex يطبعه كما هو (ECHO).':s.why==='one'?'قاعدة واحدة فقط طابقت.':s.why==='long'?`<b>قاعدة الطريق الأطول</b>: الفائزة طابقت ${s.len} محرف، وهذا أطول تطابق.`:`<b>قاعدة الأولوية</b>: ${ok.filter(c=>c.len===s.len).length} قواعد طابقت نفس الطول ${s.len}، فتفوز المكتوبة أولاً.`;
+    const after=s.ret!=null?`<div class="co note"><span class="t">return</span>الإجراء رجّع القيمة <b class="mono">${s.ret}</b>${Object.entries(M.en).filter(([n,v])=>v===s.ret).map(([n])=>` (<span class="mono">${n}</span>)`).join('')}. ${P.main==='once'?'yylex() انتهت و main لا تستدعيها مرة ثانية، فالبرنامج ينتهي وباقي الدخل لا يُقرأ.':'الحلقة في main تستدعي yylex() مرة ثانية.'}</div>`:'';
+    why.innerHTML=`<div class="small">الخطوة ${k+1} من ${S.length}: المؤشر عند المحرف ${s.pos+1}. yytext = <span dir="ltr" class="mono">"${visH(s.yytext)}"</span></div><div class="tw"><table class="lx-t"><thead><tr><th>النمط</th><th>يطابق</th><th></th></tr></thead><tbody>${rows}</tbody></table></div><p class="small">${W}</p>${after}${k===S.length-1&&!run.rest?'<p class="small">انتهى الدخل (EOF): yywrap() ترجع 1، فـ yylex() ترجع 0.</p>':''}`;
+    const vs=Object.entries(s.vars||run.vars).filter(([n])=>n!=='tok');v.innerHTML=vs.length?'المتحولات: '+vs.map(([n,x])=>`<span class="chip mono" dir="ltr">${n} = ${x}</span>`).join(' '):''};
+  $h('[data-st]').onclick=()=>{if(run&&k<run.steps.length-1){k++;draw()}};$h('[data-all]').onclick=()=>{if(run){k=run.steps.length-1;draw()}};$h('[data-rs]').onclick=reset;inp.oninput=reset;
+  if(edit){const ta=$h('[data-ta]'),b=$h('[data-ed]');b.onclick=()=>{const on=ta.hidden;ta.hidden=!on;$h('[data-code]').hidden=on;b.textContent=on?'اعرض الكود':'عدّل الكود';if(on){ta.value=src;ta.rows=Math.min(22,src.split('\n').length+1)}};ta.oninput=()=>{src=ta.value;M=LEX.parseL(src);$h('[data-code]').innerHTML=lCode(src,M);parse()}}
+  if(progs.length>1)Seg($h('[data-p]'),progs.map(p=>[p,`<span class="mono">${PROGS[p].name}</span>`]),key,v=>{const ta=$h('[data-ta]');if(ta&&!ta.hidden)$h('[data-ed]').click();load(v)});load(key)}
+/* one pattern: what flex marks in a text, and which words it matches in full */
+function RxLab(host,{presets=[],pat='',text='',words=''}={}){host.classList.add('lab','rx');
+  host.innerHTML=`<div class="lab-h"><span class="ttl">جرّب تعبيراً منتظماً</span></div><div class="rx-g"><label class="small">النمط بصيغة flex<input class="rx-p" data-p dir="ltr" spellcheck="false" autocomplete="off"></label><label class="small">كلمات للفحص (افصل بمسافة)<input class="rx-p" data-w dir="ltr" spellcheck="false" autocomplete="off"></label></div>
+  <div class="row lx-chips" data-c></div><div data-r></div>`;const $h=s=>$(s,host),p=$h('[data-p]'),w=$h('[data-w]');p.value=pat;w.value=words||text;
+  const draw=()=>{const r=$h('[data-r]');let m;try{const f=LEX.fx2js(p.value.trim(),{});if(!p.value.trim())throw Error('اكتب نمطاً');m={rules:[{no:1,pat:p.value,act:'',...f}],en:{},vars:{}}}catch(e){r.innerHTML=`<div class="co warn"><span class="t">flex يرفض النمط</span>${esc(e.message)}</div>`;return}
+    const ws=w.value.split(/\s+/).filter(Boolean);
+    const one=s=>{const run=LEX.runL(m,s,{main:'once'});let o='';run.steps.forEach(st=>{o+=st.rule===0?`<mark>${visH(st.yytext)}</mark>`:visH(st.yytext)});return o};
+    r.innerHTML=`<div class="tw"><table class="rx-t"><thead><tr><th>الكلمة</th><th>تطابق كاملة؟</th><th>ماذا يأخذ flex عند المسح</th></tr></thead><tbody>${ws.map(s=>{const L=LEX.runL(m,s,{main:'once'}).steps;const full=L.length===1&&L[0].rule===0;return`<tr><td><span class="mono">${esc(s)}</span></td><td>${full?'<b class="ok">نعم</b>':'<span class="no">لا</span>'}</td><td><span class="mono">${one(s)}</span></td></tr>`}).join('')}</tbody></table></div><p class="small muted">الملوّن هو ما يطابقه النمط. الباقي لا يطابقه ويُطبع كما هو.</p>`};
+  $h('[data-c]').innerHTML='<span class="small muted">أمثلة:</span>'+presets.map((x,i)=>`<button class="chip" data-i="${i}" dir="ltr">${esc(x[0])}</button>`).join('');
+  $$('[data-i]',host).forEach(b=>b.onclick=()=>{const x=presets[+b.dataset.i];p.value=x[0];w.value=x[1];draw()});p.oninput=draw;w.oninput=draw;draw()}
+/* questions about program output. Wrong options come from wrong rules: tie to the last rule, shortest match, first rule that matches, no ECHO */
+const POOL={first:['+','-','*','/','|','12','7','ab','x',' ','**','5a'],ex1:['980','9','while9','if','abc','x1','iff','while'],ex2:['990','9','while9','if','abc','x1','iff'],
+ loop:['12','+','5','*','30',' ','x','|'],tokens:['+','*','5','-','|','B','42'],third:['Hi','Blue Bits','98','a b','ok!'],second:['+','x','5',' ','12','-'],dotfirst:['+','12','a','*',' '],defs:['12','+','(','3',')','*','45',' ']};
+const rulesPart=src=>{const L=src.split('\n'),ix=L.map((l,i)=>l.startsWith('%%')?i:-1).filter(i=>i>=0);return L.slice(0,ix[1]+1).join('\n')};
+function genOut(key){const P=PROGS[key],M=LEX.parseL(P.src);for(let t=0;t<40;t++){const n=rndI(2,4);let x='';for(let i=0;i<n;i++)x+=pickR(POOL[key]);
+  if(key==='third'&&Math.random()<.6)x+='\n'+pickR(POOL.third);x+='\n';const right=LEX.runL(M,x,P).out;
+  const wrong=[{tie:'last'},{pick:'shortest'},{pick:'first'},{echo:false},{pick:'shortest',tie:'last'}].map(o=>LEX.runL(M,x,{...P,...o}).out);
+  if(key==='third')wrong.push(right.replace(/Chars:\s+(\d+)/,(m,d)=>m.replace(d,String(+d-x.split('\n').length+1))),right.replace(/Words:\s+(\d+)/,(m,d)=>m.replace(d,String(+d+1))),right.replace(/Lines:\s+(\d+)/,(m,d)=>m.replace(d,String(+d-1))));
+  if(P.main==='once'&&key!=='third'){const all=LEX.runL(M,x,{...P,main:'loop'}).out;wrong.push(all)}
+  const kk=z=>z.replace(/\s+$/,''),o=[right];for(const w of shuffle(wrong))if(!o.some(x=>kk(x)===kk(w))&&o.length<4)o.push(w);if(o.length<4)continue;
+  const st=LEX.runL(M,x,P).steps;return{t:'خرج برنامج',q:`ما خرج البرنامج <span class="mono">${P.name}</span> للدخل <span dir="ltr" class="mono">${visH(x)}</span>؟<details class="small"><summary>اعرض الكود</summary><pre class="code">${esc(rulesPart(P.src))}</pre></details>`,
+   o:o.map(s=>`<pre class="outp" dir="ltr">${outH(s)}</pre>`),w:`المسح: ${st.map(s=>`<span dir="ltr" class="mono">${visH(s.yytext)}</span>${s.rule<0?' (ECHO)':s.why==='tie'?' (أولوية)':s.why==='long'?' (الأطول)':''}`).join('، ')}${st.length&&st[st.length-1].stop?'. بعد return انتهى البرنامج.':''}`}}
+  return genOut('first')}
+function OutDrill(host,keys){let n=0,ok=0;host.innerHTML='<div data-q></div><div class="row"><span class="muted small" data-s></span><span class="spacer"></span><button class="btn pri" data-n>سؤال آخر</button></div>';
+  const go=()=>qView($('[data-q]',host),genOut(pickR(keys)),{onPick:k=>{n++;if(k===0)ok++;$('[data-s]',host).textContent=`${ok} صح من ${n}`}});$('[data-n]',host).onclick=go;go()}
+const optH=x=>x[0]==='<'?x:/[\u0600-\u06FF]/.test(x)?x:`<span class="en mono" style="white-space:normal">${esc(x)}</span>`;
+function qView(host,q,{fb=true,sel=null,onPick}={}){const ord=q.ord||(q.ord=shuffle([...q.o.keys()]));host.innerHTML=`<div class="qq">${q.q}</div>${q.fig||''}<div class="opts">${ord.map((k,i)=>`<button class="opt" data-k="${k}"><span class="k">${i+1}</span><span>${optH(q.o[k])}</span></button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;const bs=$$('.opt',host);
+  const mark=k=>{bs.forEach(b=>{b.disabled=true;if(+b.dataset.k===0)b.classList.add('ok');else if(+b.dataset.k===k)b.classList.add('no')});const z=$('.fb',host);z.className='fb '+(k===0?'ok':'no');z.innerHTML=`<b class="h">${k===0?'صح':k==null?'بلا جواب':'غلط'}</b>${q.w}`};
+  if(fb==='done'){mark(sel);return}bs.forEach(b=>{if(sel===+b.dataset.k)b.classList.add('sel');b.onclick=()=>{const k=+b.dataset.k;if(fb)mark(k);else bs.forEach(x=>x.classList.toggle('sel',x===b));onPick&&onPick(k)}})}
+function Exam(host,{mk,key='mock',mins=30,intro='',again='امتحان جديد',prac=true}={}){let qs,ans,i,t0,tm,done,pr,N=0;
+  const home=()=>{const h=store.get(key,[]);host.innerHTML=`<p>${intro}</p><div class="row"><button class="btn pri" data-go>ابدأ الامتحان</button>${prac?'<button class="btn" data-pr>تدريب: تصحيح بعد كل سؤال</button>':''}</div>${h.length?`<p class="muted small">نتائجك السابقة: ${h.map(x=>`${x} من ${N||mk().length}`).join('، ')}</p>`:''}`;const go=p=>{qs=mk();N=qs.length;ans=Array(N).fill(null);i=0;t0=Date.now();done=false;pr=p;clearInterval(tm);if(!p)tm=setInterval(tick,1000);draw()};$('[data-go]',host).onclick=()=>go(false);if(prac)$('[data-pr]',host).onclick=()=>go(true)};
+  const tick=()=>{const l=Math.max(0,mins*60-((Date.now()-t0)/1000|0)),e=$('[data-t]',host);if(e)e.textContent=`${l/60|0}:${String(l%60).padStart(2,'0')}`;if(!l)end()};
+  const end=()=>{if(done)return;done=true;clearInterval(tm);if(!pr){const h=store.get(key,[]);h.unshift(ans.filter(x=>x===0).length);store.set(key,h.slice(0,6))}i=0;draw()};
+  const draw=()=>{const r=ans.filter(x=>x===0).length,by={};if(done)qs.forEach((q,k)=>{by[q.t]=by[q.t]||[0,0];by[q.t][1]++;if(ans[k]===0)by[q.t][0]++});
+    host.innerHTML=`${done?`<p class="qq">النتيجة: ${r} من ${N}، أي ${(r*30/N).toFixed(1)} من 30</p><p class="small">${Object.entries(by).map(([t,[a,b]])=>`<span class="chip ${a<b?'dat':'acc'}">${t}: ${a} من ${b}</span>`).join(' ')}</p><p class="muted small">اضغط رقم أي سؤال لترى الشرح. الأحمر غلط.</p>`:`<div class="qmeta"><span>سؤال ${i+1} من ${N}</span><span class="chip">${qs[i].t}</span><span class="spacer"></span>${pr?`<span>${r} صح</span>`:'<span class="timer" data-t></span>'}</div>`}<div class="ex-nav">${qs.map((_,k)=>`<button data-g="${k}" class="${k===i?'c ':''}${done||(pr&&ans[k]!=null)?(ans[k]===0?'r':'w'):ans[k]!=null?'a':''}" aria-label="سؤال ${k+1}">${k+1}</button>`).join('')}</div><div data-q></div><div class="ctrls"><button class="btn" data-pv ${i?'':'disabled'}>السابق</button><button class="btn pri" data-nx ${i<N-1?'':'disabled'}>التالي</button><span class="spacer"></span><button class="btn" data-end>${done?again:pr?'أنهِ التدريب':'سلّم'}</button></div>`;
+    qView($('[data-q]',host),qs[i],{fb:done||(pr&&ans[i]!=null)?'done':pr,sel:ans[i],onPick:k=>{ans[i]=k;const b=$$('.ex-nav button',host)[i];if(pr){b.classList.add(k===0?'r':'w');const c=$('.qmeta span:last-child',host);if(c)c.textContent=`${ans.filter(x=>x===0).length} صح`}else b.classList.add('a')}});$$('[data-g]',host).forEach(b=>b.onclick=()=>{i=+b.dataset.g;draw()});$('[data-pv]',host).onclick=()=>{i--;draw()};$('[data-nx]',host).onclick=()=>{i++;draw()};$('[data-end]',host).onclick=()=>{if(done)return home();const l=ans.filter(x=>x==null).length;if(pr||!l||confirm(`بقي ${l} سؤال بلا جواب. تسلّم؟`))end()};if(!done&&!pr)tick()};home()}
+/* fixed question: [topic, question, [right, wrong...], why] */
+const FQ=(t,q,o,w)=>({t,q,o,w});
+/* put items in order: click them in sequence */
+function Order(host,{items,ask='اضغط العناصر بالترتيب الصحيح'}){let got=[];const draw=()=>{const left=shuffle(items.filter(x=>!got.includes(x)));host.innerHTML=`<p class="small">${ask}</p><ol class="ord-done">${got.map(x=>`<li>${x}</li>`).join('')}</ol><div class="row">${left.map(x=>`<button class="chip ord" data-x="${esc(x)}">${x}</button>`).join('')}</div><div class="fb" aria-live="polite"></div><div class="row"><button class="btn quiet" data-r>من جديد</button></div>`;
+  $$('[data-x]',host).forEach(b=>b.onclick=()=>{const x=items.find(y=>y===b.dataset.x);if(x===items[got.length]){got.push(x);draw();if(got.length===items.length){const f=$('.fb',host);f.className='fb ok';f.innerHTML='<b class="h">صح</b>الترتيب كامل.'}}else{const f=$('.fb',host);f.className='fb no';f.innerHTML=`<b class="h">غلط</b>ليس هذا التالي. فكّر: ماذا يحتاج كل جزء كدخل؟`}});$('[data-r]',host).onclick=()=>{got=[];draw()}};draw()}
+window.__CC={LEX,PROGS,genOut};
+
+/* page widgets */
+
+RxLab($('#rx1'),{pat:'0/1',words:'01 02 0 011',presets:[['0/1','01 02 0 011'],['"a.b"','a.b axb'],['a.b','a.b axb a\\nb'],['(01)','0101 1 0'],['a(bc|de)','abc ade abe abde']]});
+RxLab($('#rx2'),{pat:'[a-z]+',words:'abc De x9',presets:[['[a-z]+','abc De x9'],['[0-9]+','123 4 a5'],['-?[0-9]+','12 -7 - 5'],['A{1,3}','A AAA AAAAA'],['0{5}','00000 0000000'],['[ae,]','a,e,b'],['[^ce]','abcde'],['[-+]','+ - *'],['faith|hope|charity','hope charity faith!']]});
+/* float stepper */
+(()=>{const V=[['الخطوة 1: أرقام مع إشارة','[-+]?[0-9]+','عدد صحيح مؤشر أو غير مؤشر. لا يمثل رقماً بفاصلة عشرية.'],['الخطوة 2: نضع النقطة داخل الأقواس','[-+]?[0-9.]+','يعني ظهور مجموعة أرقام أو مجموعة فواصل أو خليط. لاحظ أنه يقبل ... و 1.2.3.'],['الخطوة 3: نخرج النقطة ونضع \\','[-+]?[0-9]*\\.?[0-9]+','النقطة تظهر مرة واحدة، و \\ تفقدها معناها. [0-9]* أضيفت لمراعاة العدد integer. لكن 5. لا تُقبل كاملة.'],['الخطوة 4: طرفان بـ |','[-+]?([0-9]*\\.?[0-9]+|[0-9]+\\.[0-9]*)','الطرف الأيمن يقبل 5. والنقطة فيه إجبارية.'],['الخطوة 5: نضيف الأس الاختياري','[-+]?([0-9]*\\.?[0-9]+|[0-9]+\\.[0-9]*)((E|e)(\\+|-)?[0-9]+)?','الشكل النهائي. يجب رقم بعد E.']];
+ const W=['5','-12','5.5','.5','5.','...','1.2.3','-3.2e+7','1E9','e5'];let k=0;const host=$('#fl');
+ const draw=()=>{const[t,p,n]=V[k];const f=LEX.fx2js(p,{}),m={rules:[{no:1,pat:p,act:'',...f}],en:{},vars:{}};
+  host.innerHTML=`<div class="lab-h"><span class="ttl">${t}</span><span class="spacer"></span><button class="btn" data-p ${k?'':'disabled'}>السابق</button><button class="btn pri" data-n ${k<V.length-1?'':'disabled'}>التالي</button></div><pre class="code">${esc(p)}</pre><p class="small">${n}</p><div class="tw"><table class="rx-t"><thead><tr><th>الدخل</th><th>يطابق كاملاً؟</th><th>كيف يقسمه flex</th></tr></thead><tbody>${W.map(w=>{const S=LEX.runL(m,w,{main:'once'}).steps,full=S.length===1&&S[0].rule===0;return`<tr><td><span class="mono">${esc(w)}</span></td><td>${full?'<b class="ok">نعم</b>':'<span class="no">لا</span>'}</td><td><span class="mono">${S.map(s=>s.rule===0?`<mark>${esc(s.yytext)}</mark>`:esc(s.yytext)).join('')}</span></td></tr>`}).join('')}</tbody></table></div>`;
+  $('[data-p]',host).onclick=()=>{k--;draw()};$('[data-n]',host).onclick=()=>{k++;draw()}};draw()})();
+LexLab($('#lx'),{progs:['ex1','ex2'],note:'السطر المضيء بالكود هو القاعدة الفائزة، والأصفر قواعد طابقت لكنها خسرت.'});
+
+/* why */
+$('#whyList').innerHTML=DATA.why.map(([q,a])=>`<details><summary>${esc(q)}</summary><div class="ans">${esc(a)}</div></details>`).join('');
+$('#whyAll').onclick=()=>$$('#whyList details').forEach(d=>d.open=true);$('#whyNone').onclick=()=>$$('#whyList details').forEach(d=>d.open=false);
+
+/* quiz */
+const qMode=Seg($('#qzMode'),[['practice','تدريب'],['exam','امتحان 20 سؤال']],'practice'),qPool=Seg($('#qzPool'),[['all','كل الأسئلة'],['wrong','أخطائي السابقة'],['weak','الأقسام الضعيفة']],'all');
+let QZ=null;
+function qPoolIdx(kind){const all=DATA.quiz.map((_,i)=>i);if(kind==='wrong')return all.filter(i=>qstats[i]&&qstats[i].w>0);
+  if(kind==='weak')return all.filter(i=>isWeak(DATA.quiz[i][0]));return all}
+function qTick(){if(!QZ||!QZ.exam||QZ.done)return;const left=Math.max(0,QZ.limit-((Date.now()-QZ.t0)/1000|0));const el=$('#qzTimer');if(el)el.textContent=`${left/60|0}:${String(left%60).padStart(2,'0')}`;if(left<=0)qFinish()}
+function qStart(){const exam=qMode.get()==='exam';let pool=qPoolIdx(qPool.get());
+  if(!pool.length){$('#qzBody').innerHTML=`<p class="muted">${qPool.get()==='wrong'?'ما عندك أخطاء مسجلة بعد. ابدأ بكل الأسئلة.':'ما في أقسام ضعيفة بعد. حل الاختبار أولاً.'}</p>`;return}
+  pool=shuffle(pool);if(exam)pool=pool.slice(0,20);
+  QZ={exam,pool,i:0,ans:[],t0:Date.now(),limit:15*60,timer:null,done:false};
+  if(exam)QZ.timer=setInterval(qTick,1000);qShow()}
+function qShow(){const i=QZ.pool[QZ.i],q=DATA.quiz[i];
+  $('#qzBody').innerHTML=`<div class="qmeta"><span>سؤال ${QZ.i+1} من ${QZ.pool.length}</span><span class="chip">${secTitle($('#'+q[0]))}</span>${QZ.exam?'<span class="spacer"></span><span>الوقت الباقي</span><span class="timer" id="qzTimer"></span>':''}</div><div id="qzQ"></div><div class="row end"><button class="btn pri" id="qzNx" disabled>${QZ.i===QZ.pool.length-1?'النتيجة':'التالي'}</button></div>`;
+  qTick();
+  QZ.r=renderQ($('#qzQ'),q,{feedback:!QZ.exam,onAnswer:(ok,k)=>{QZ.ans[QZ.i]={i,ok,k};record(i,ok);$('#qzNx').disabled=false;$('#qzNx').focus({preventScroll:true})}});
+  $('#qzNx').onclick=()=>{QZ.i++;QZ.i<QZ.pool.length?qShow():qFinish()}}
+function qFinish(){if(QZ.done)return;QZ.done=true;clearInterval(QZ.timer);const n=QZ.pool.length,r=QZ.ans.filter(x=>x&&x.ok).length,pct=Math.round(r/n*100);
+  const by={};QZ.pool.forEach((qi,j)=>{const s=DATA.quiz[qi][0];by[s]=by[s]||{r:0,n:0};by[s].n++;if(QZ.ans[j]&&QZ.ans[j].ok)by[s].r++});
+  const wrong=QZ.pool.filter((qi,j)=>!QZ.ans[j]||!QZ.ans[j].ok);
+  if(QZ.exam){const h=store.get('exams',[]);h.unshift({d:Date.now(),r,n});store.set('exams',h.slice(0,5))}
+  $('#qzBody').innerHTML=`<p class="qq">النتيجة: ${r} من ${n} (${pct}%)</p>
+   <div class="tw"><table><thead><tr><th>القسم</th><th class="c">صح</th><th></th></tr></thead><tbody>${Object.entries(by).map(([s,v])=>`<tr><td>${secTitle($('#'+s))}</td><td class="c mono">${v.r}/${v.n}</td><td>${v.r<v.n?`<a href="#${s}">راجع القسم</a>`:'<span class="muted">تمام</span>'}</td></tr>`).join('')}</tbody></table></div>
+   ${wrong.length?`<h3>الأسئلة التي أخطأت فيها</h3><ul>${wrong.map(qi=>`<li>${esc(DATA.quiz[qi][1])} الجواب: <b>${esc(DATA.quiz[qi][2][DATA.quiz[qi][3]])}</b></li>`).join('')}</ul><button class="btn pri" id="qzRetry">أعد الأسئلة الخاطئة</button>`:'<p><span class="verdict ok">ولا غلطة. انتقل لبطاقات الحفظ.</span></p>'}`;
+  const rb=$('#qzRetry');if(rb)rb.onclick=()=>{QZ={exam:false,pool:shuffle(wrong),i:0,ans:[],done:false};qShow()};histUI()}
+function histUI(){const h=store.get('exams',[]);$('#qzHistory').textContent=h.length?'آخر امتحاناتك: '+h.map(x=>`${x.r}/${x.n}`).join('، '):''}
+$('#qzStart').onclick=()=>{if(QZ&&!QZ.done&&QZ.ans.length&&!confirm('في اختبار شغّال. تبدأ من جديد؟'))return;if(QZ)clearInterval(QZ.timer);qStart()};histUI();
+
+/* deck */
+let boxes=store.get('cards',null)||DATA.cards.map(()=>1);if(boxes.length!==DATA.cards.length)boxes=DATA.cards.map((_,i)=>boxes[i]||1);
+const session=store.get('session',0)+1;store.set('session',session);
+let queue=[],qpos=0;
+function buildQueue(all){queue=shuffle(DATA.cards.map((_,i)=>i).filter(i=>all||boxes[i]===1||(boxes[i]===2&&session%2===0)||(boxes[i]===3&&session%4===0)));if(!queue.length)queue=shuffle(DATA.cards.map((_,i)=>i));qpos=0;deckShow()}
+function deckShow(){const c=$('#fc');c.classList.add('noanim');c.classList.remove('flip');void c.offsetWidth;c.classList.remove('noanim');
+  const b=[1,2,3].map(x=>boxes.filter(y=>y===x).length);$('#boxes').innerHTML=`<span>الصندوق 1: ${b[0]}</span><span>الصندوق 2: ${b[1]}</span><span>الصندوق 3: ${b[2]}</span>`;
+  if(qpos>=queue.length){$('#fcF').textContent='خلصت بطاقات هذه الجلسة';$('#fcB').textContent='ارجع بكرة، أو اضغط «راجع كل البطاقات».';$('#fcPos').textContent='';$('#fcAgain').disabled=$('#fcKnow').disabled=true;return}
+  $('#fcAgain').disabled=$('#fcKnow').disabled=false;const i=queue[qpos];$('#fcF').textContent=DATA.cards[i][0];$('#fcB').textContent=DATA.cards[i][1];$('#fcPos').textContent=`${qpos+1} من ${queue.length}، الصندوق ${boxes[i]}. اضغط البطاقة أو مسافة لتقلبها.`}
+function grade(know){if(qpos>=queue.length)return;const i=queue[qpos];boxes[i]=know?Math.min(3,boxes[i]+1):1;store.set('cards',boxes);if(!know)queue.push(i);qpos++;deckShow()}
+function deckJump(i){queue=[i,...shuffle(DATA.cards.map((_,j)=>j).filter(j=>j!==i))];qpos=0;deckShow()}
+$('#fc').onclick=()=>$('#fc').classList.toggle('flip');$('#fcAgain').onclick=()=>grade(false);$('#fcKnow').onclick=()=>grade(true);
+$('#fcAll').onclick=()=>buildQueue(true);$('#fcResetBoxes').onclick=()=>{if(confirm('ترجع كل البطاقات للصندوق 1؟')){boxes=DATA.cards.map(()=>1);store.set('cards',boxes);buildQueue(true)}};
+buildQueue(false);
+
+keyScope=(e,inBtn)=>{
+  if(curId==='cards'){if(e.key===' '&&!inBtn){e.preventDefault();$('#fc').classList.toggle('flip');return true}if(e.key==='1'){grade(false);return true}if(e.key==='2'){grade(true);return true}}
+  if(curId==='quiz'&&QZ&&!QZ.done&&QZ.r){if(/^[1-4]$/.test(e.key)){QZ.r.pickNum(+e.key);return true}if(e.key==='Enter'&&!inBtn){const b=$('#qzNx');if(b&&!b.disabled)b.click();return true}}
+  return false};
+
+const h=location.hash.slice(1);
+if(h&&$('#'+h))setTimeout(()=>go(h),60);
+else{const pos=store.get('pos',null);if(pos&&pos!=='map'&&$('#'+pos))setTimeout(()=>toast('وقفت آخر مرة عند: '+secTitle($('#'+pos)),'تابع من هناك',()=>go(pos)),700)}
+/* bidi: codeRuns() comes from runs.js */
+const SKIP='pre,.term,bdi,.en,.mono,code,svg,script,style,textarea,.bits,.pkt,.plug,kbd';
+function fixBidi(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const hits=[];
+  for(let n=w.nextNode();n;n=w.nextNode()){if(codeRuns(n.data).length&&n.parentElement&&!n.parentElement.closest(SKIP))hits.push(n)}
+  hits.forEach(n=>{const f=document.createDocumentFragment();let last=0;codeRuns(n.data).forEach(([i,j])=>{f.append(n.data.slice(last,i));const b=document.createElement('bdi');b.dir='ltr';b.textContent=n.data.slice(i,j);if(j-i<22)b.style.whiteSpace='nowrap';f.append(b);last=j});f.append(n.data.slice(last));n.replaceWith(f)})}
+fixBidi($('.content'));
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)fixBidi(n);else if(n.nodeType===3&&n.parentElement)fixBidi(n.parentElement)}))).observe($('.content'),{childList:true,subtree:true});
+document.body.dataset.ready='1';
+})();
+
+</script>
+</body>
+</html>

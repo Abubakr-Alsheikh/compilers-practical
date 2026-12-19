@@ -1,0 +1,131 @@
+<script type="application/json" meta>
+{"out":"exams/practice-exam.html","lecture":"cc-exam","group":"قبل الامتحان","title":"الملخص والامتحان التجريبي","short":"الملخص والامتحان",
+"desc":"ورقة ملخص، أزواج تتلخبط، خطة يوم الامتحان، وامتحان تجريبي مؤتمت من 30 سؤالاً يتغير كل مرة.",
+"h1":"كل المادة بصفحة، ثم امتحان",
+"lead":"الامتحان مؤتمت ومن 30 علامة. أسئلة الامتحان التجريبي هنا <b>من تأليفنا</b> حسب محاور المادة، وليست دورات سابقة.",
+"howto":["اقرأ ورقة الملخص بوضع «تسميع».","راجع الأزواج التي تتلخبط.","قدّم الامتحان التجريبي مرة بوضع الامتحان (30 دقيقة)، ثم راجع أخطاءك.","إذا ضعفت بـ «خرج برنامج»، ارجع لمحاكيات عملي 3."],
+"pic":"<svg viewBox='0 0 150 84' aria-hidden='true'><rect x='40' y='8' width='70' height='68' rx='6' class='o'/><path d='M52 26H98M52 40H98M52 54H80' class='p'/></svg>"}
+</script>
+
+<section id="sheet" title="ورقة الملخص" group="الملخص">
+  <div class="tw"><table><thead><tr><th>الموضوع</th><th>ما يجب أن تعرفه</th></tr></thead><tbody>
+   <tr><td>المترجم / المفسر</td><td data-answer>المترجم: كامل الكود، كل الأخطاء. المفسر: تعليمة تعليمة، يقف عند أول خطأ</td></tr>
+   <tr><td>Front End</td><td data-answer>Lexical، Syntax، Semantic، Intermediate Code Generator. دخل: Source، خرج: Intermediate Code</td></tr>
+   <tr><td>Back End</td><td data-answer>Code Optimizer، Target Code Generator. دخل: Intermediate Code، خرج: Target</td></tr>
+   <tr><td>المحلل المفرداتي</td><td data-answer>Scanner / Lex / Linear analysis. يمسح من اليسار لليمين، يتجاهل المسافات والتعليقات، خرجه Tokens. غير تعاودي، تعابير منتظمة</td></tr>
+   <tr><td>أنواع Tokens</td><td data-answer>ID، Keywords، Num، Operators، String Constants. Non-tokens: تعليقات، مسافات، أسطر</td></tr>
+   <tr><td>المحلل القواعدي</td><td data-answer>هرمي، Parse tree، CFG، تعاودي، يكتشف الأخطاء القواعدية (مثل القوس الناقص)</td></tr>
+   <tr><td class="mono">. [ ] ^ $</td><td data-answer>أي محرف عدا \n / محرف من الداخل / بداية سطر أو نفي بأول [ ] / نهاية سطر</td></tr>
+   <tr><td class="mono">{ } * + ? |</td><td data-answer>عدد تكرار / صفر فأكثر / واحد فأكثر / صفر أو واحد / أو</td></tr>
+   <tr><td class="mono">" " ( ) / \</td><td data-answer>حرفي (عدا \n \t \r) / تجميع / سياق لاحق (واحدة فقط) / هروب</td></tr>
+   <tr><td>الغموض</td><td data-answer>1. الأطول يفوز. 2. عند تعادل الطول: المكتوب أولاً</td></tr>
+   <tr><td>أوامر Flex</td><td data-answer><span class="mono" dir="ltr">flex first.l → lex.yy.c</span>، <span class="mono" dir="ltr">gcc lex.yy.c → a.exe</span>، <span class="mono" dir="ltr">a &lt; input → output</span></td></tr>
+   <tr><td>أقسام ملف l</td><td data-answer><span class="mono">%{ C %}</span>، تعريفات، <span class="mono">%%</span> قواعد <span class="mono">%%</span>، دوال المستخدم. القواعد إجبارية</td></tr>
+   <tr><td>المتغيرات والدوال</td><td data-answer>yytext نص المطابقة، *yytext أول محرف، yylval القيمة، atoi نص إلى int، yylex تبدأ وترجع 0 عند EOF، yywrap عند النهاية (return 1)، strlen الطول</td></tr>
+   <tr><td>حالات الخرج</td><td data-answer>محرف بلا قاعدة يُطبع كما هو. <span class="mono">{}</span> تجاهل. return ينهي yylex (ومع main بلا حلقة ينتهي البرنامج). النقطة لا تطابق Enter</td></tr></tbody></table></div>
+</section>
+
+<section id="how" title="رأيت سؤال «ما الخرج»، ماذا أفعل؟" group="الملخص">
+  <ol class="prose"><li>اكتب الدخل محرفاً محرفاً، ولا تنسَ <b>↵</b> بآخر كل سطر.</li>
+   <li>من المؤشر: لكل قاعدة، ما أطول نص تطابقه من هنا؟</li><li>الأطول يفوز. تعادل؟ المكتوبة أولاً.</li>
+   <li>لا قاعدة تطابق؟ المحرف يُطبع كما هو.</li><li>نفّذ الـ action: printf تطبع، <span class="mono">{}</span> لا شيء، return تخرج من yylex.</li>
+   <li>انظر إلى main: تستدعي yylex مرة واحدة أم بحلقة؟ وماذا تطبع بعدها؟</li></ol>
+  <div class="co memo"><span class="t">جملة واحدة</span>الأطول، ثم الأول، ثم ECHO، ثم انظر main.</div>
+</section>
+
+<section id="pairs" title="أزواج تتلخبط" group="الملخص">
+  <div class="tw"><table><thead><tr><th>هذا</th><th>مقابل هذا</th></tr></thead><tbody>
+   <tr><td><span class="mono">*</span> صفر أو أكثر</td><td><span class="mono">+</span> مرة أو أكثر</td></tr>
+   <tr><td><span class="mono">^ab</span> بداية السطر</td><td><span class="mono">[^ab]</span> نفي</td></tr>
+   <tr><td><span class="mono">[a-z]</span> مجال بالشرطة</td><td><span class="mono">{1,5}</span> مجال بالفاصلة</td></tr>
+   <tr><td><span class="mono">[ab]</span> محرف واحد</td><td><span class="mono">(ab)</span> السلسلة ab</td></tr>
+   <tr><td><span class="mono">"+"</span> زائد حرفية</td><td><span class="mono">+</span> مرة أو أكثر</td></tr>
+   <tr><td>الطريق الأطول (طول النص المطابق)</td><td>الأولوية (ترتيب الكتابة، فقط عند التعادل)</td></tr>
+   <tr><td><span class="mono">yytext</span> سلسلة</td><td><span class="mono">*yytext</span> أول محرف</td></tr>
+   <tr><td><span class="mono">yylex()</span> تبدأ المسح</td><td><span class="mono">yywrap()</span> عند نهاية الإدخال</td></tr>
+   <tr><td><span class="mono">lex.yy.c</span> من flex</td><td><span class="mono">a.exe</span> من gcc</td></tr>
+   <tr><td>التعريفات <span class="mono">DIGIT [0-9]</span></td><td>التصريحات <span class="mono">%{ int x; %}</span></td></tr>
+   <tr><td>المفرداتي: تعابير منتظمة، غير تعاودي</td><td>القواعدي: CFG، تعاودي، شجرة</td></tr>
+   <tr><td>NUMBER = 1 ← EOL = 7</td><td>NUMBER = 258 ← EOL = 264</td></tr></tbody></table></div>
+</section>
+
+<section id="day" title="خطة يوم الامتحان" group="الملخص">
+  <ol class="prose"><li>الليلة قبل: ورقة الملخص + البطاقات بكل صفحة.</li><li>الصبح: امتحان تجريبي واحد بوضع الامتحان.</li><li>بالامتحان: ابدأ بالأسئلة النظرية السريعة، ثم أسئلة الخرج بالورقة والقلم.</li><li>بأسئلة الخرج: اكتب الدخل بمربعات صغيرة، وضع ↵ آخر كل سطر.</li><li>راجع: هل في return؟ هل main فيها حلقة؟ هل النقطة أول قاعدة؟</li></ol>
+</section>
+
+<section id="mock" title="الامتحان التجريبي" group="الامتحان التجريبي">
+  <div class="co warn"><span class="t">تنبيه</span>هذه الأسئلة من تأليفنا حسب الملفات الداعمة ومحاورها، وليست أسئلة دورات سابقة.</div>
+  <div class="lab" id="ex"></div>
+</section>
+
+<section id="mix" title="أسئلة خرج بلا نهاية" group="الامتحان التجريبي">
+  <div class="lab" id="dm"></div>
+</section>
+
+<script data>
+const DATA={
+why:[
+ ['اشرح خطوات إيجاد خرج برنامج flex لدخل معين.','نمشي على الدخل من اليسار. عند كل موضع: كل قاعدة تحاول أطول تطابق. الأطول يفوز، وعند التعادل المكتوبة أولاً. محرف بلا قاعدة يُطبع كما هو. ننفذ الـ action، و return تنهي yylex. ثم نرى ماذا تفعل main.'],
+ ['قارن بين التصريحات والتعريفات في ملف flex.','التصريحات بين %{ و %}: كود C (include، متغيرات، enum). التعريفات بعد %} وقبل %%: أسماء لتعابير منتظمة مثل DIGIT [0-9] نستخدمها {DIGIT} في القواعد.']],
+quiz:[
+ ['sheet','المحلل المفرداتي:',['غير تعاودي ويستخدم التعابير المنتظمة','تعاودي ويستخدم CFG','يبني Parse tree','جزء من Back End'],0,'الشجرة و CFG للقواعدي.'],
+ ['sheet','`gcc lex.yy.c` ينتج:',['a.exe','lex.yy.c','first.l','bison.y'],0,'flex ينتج lex.yy.c و gcc ينتج a.exe.'],
+ ['how','محرف لا تطابقه أي قاعدة في flex:',['يُطبع كما هو','يُتجاهل','يوقف البرنامج','يعطي خطأ ترجمة'],0,'القاعدة الافتراضية ECHO.'],
+ ['how','بعد `return` داخل action، و main تستدعي yylex() مرة واحدة:',['ينتهي البرنامج وباقي الدخل لا يُقرأ','يكمل المسح','يعيد yylex من البداية','يطبع الباقي'],0,'return تنهي الاستدعاء الحالي.'],
+ ['pairs','`(ab)` مقابل `[ab]`:',['الأولى السلسلة ab، الثانية محرف واحد a أو b','الاثنتان نفس الشيء','الأولى a أو b، الثانية ab','الأولى خطأ في flex'],0,'الأقواس العادية تجميع.'],
+ ['pairs','`[^ab]`:',['أي محرف ما عدا a و b','ab في بداية السطر','^ أو a أو b','a ثم b'],0,'^ بأول [ ] نفي.'],
+ ['day','في سؤال خرج، أكثر شيء ينساه الطلاب:',['المحرف ↵ بآخر السطر','الأرقام','أسماء القواعد','yytext'],0,'Enter يطابق \\n ويطبع NEWLINE مثلاً.'],
+ ['day','قبل أن تجيب سؤال خرج، تأكد من main:',['هل تستدعي yylex مرة أو بحلقة، وماذا تطبع','اسم الملف','نوع المتغيرات فقط','عدد الأسطر'],0,'تغيير main يغير الخرج كلياً.'],
+ ['mock','الامتحان التجريبي هنا:',['من تأليفنا حسب الملفات، وليس دورات سابقة','دورة 2025','أسئلة المعيدة','من الكتاب'],0,'كما بالتنبيه.'],
+ ['mock','علامة الامتحان العملي:',['30','20','40','26'],0,'حسب تقرير المادة.'],
+ ['mix','الخيارات الخاطئة بأسئلة الخرج تأتي من:',['تطبيق قاعدة خطأ مثل أقصر تطابق أو آخر قاعدة عند التعادل','أخطاء عشوائية','برامج أخرى','أخطاء إملائية'],0,'أخطاء يقع فيها الطلاب.'],
+ ['mix','الدخل `980` بمثال 1: من يفوز؟',['[0-9]+ لأنه الأطول','[0-9] لأنه مكتوب أولاً','. لأنها افتراضية','keyword'],0,'الطول قبل الترتيب.']],
+cards:[['الأطول ثم الأول','حكم الغموض'],['ECHO','محرف بلا قاعدة يُطبع كما هو'],['flex → gcc → a','lex.yy.c ثم a.exe ثم الخرج'],['%{ %}','تصريحات C'],['القواعد','بين %% و %%، إجبارية']]};
+</script>
+
+<script widgets>
+const BANK=[
+ FQ('المترجم','المفسر عند أول خطأ:',['يتوقف ولا يكمل إلا بعد إصلاحه','يعطي كل الأخطاء بالنهاية','يكمل التنفيذ','يحوّل الكود كاملاً أولاً'],'المترجم هو من يعطي مجموعة الأخطاء.'),
+ FQ('المترجم','خرج الـ Front End:',['Intermediate Code','Target Language','Tokens فقط','Parse tree'],'وهو دخل Back End.'),
+ FQ('المترجم','من مكونات Back End:',['Code Optimizer','Syntax Analyzer','Lexical Analyzer','Semantic Analyzer'],'و Target Code Generator.'),
+ FQ('المترجم','المحلل الذي يكتشف أن <span class="mono">if (x = 5</span> ينقصها قوس:',['القواعدي','المفرداتي','الدلالي','محسن الكود'],'المفرداتي لا ينتظر قوساً مغلقاً.'),
+ FQ('المترجم','جمع int مع string يناقشه:',['المحلل الدلالي','المحلل المفرداتي','المحلل القواعدي','Target Code Generator'],'المعاني وتوافق الأنماط.'),
+ FQ('المترجم','اسم آخر للمحلل المفرداتي:',['Scanner','Parser','Optimizer','Linker'],'و Lex و Linear analysis.'),
+ FQ('المترجم','Non-tokens:',['التعليقات والمسافات والأسطر الجديدة','الكلمات المحجوزة','الأرقام','المعاملات'],'لا تدخل المحلل القواعدي.'),
+ FQ('المترجم','المحلل المفرداتي في لغة غير حساسة لحالة الأحرف يوحد الحالة ما عدا:',['String constants','Identifiers','Keywords','Operators'],'الثوابت النصية تبقى كما هي.'),
+ FQ('المترجم','التراكيب القواعدية:',['غالباً تعاودية وتصاغ بـ CFG','غير تعاودية وتصاغ بتعابير منتظمة','لا تحتاج شجرة','يحللها المسح الخطي'],'المسح الخطي ليس قوياً بما يكفي.'),
+ FQ('المترجم','خرج المحلل المفرداتي لـ <span class="mono">cur_time = start_time + cycle * 60</span>:',['ID(1) ASSIGN ID(2) ADD ID(3) MULT INT(60)','ASSIGN ADD MULT','ID ASSIGN ID ID ID','Parse tree'],'بالترتيب.'),
+ FQ('الرموز','النقطة <span class="mono">.</span>:',['أي محرف ما عدا \\n','أي محرف بما فيه \\n','نقطة حرفية','صفر أو أكثر'],'لا تطابق Enter.'),
+ FQ('الرموز','<span class="mono">?</span>:',['صفر أو مرة','مرة أو أكثر','صفر أو أكثر','أي محرف'],'اختياري.'),
+ FQ('الرموز','<span class="mono">0{5}</span>:',['الصفر خمس مرات','صفر أو خمسة','05','الصفر من مرة لخمس'],'عدد مرات ما قبله.'),
+ FQ('الرموز','<span class="mono">[a,b]</span> تطابق:',['a أو , أو b','a أو b فقط','a,b','من a إلى b'],'الفاصلة محرف.'),
+ FQ('الرموز','<span class="mono">0/1</span> مع الدخل <span class="mono">01</span> تطابق:',['0 فقط، و 1 تبقى للدخل','01','1','لا شيء'],'السياق اللاحق لا يُستهلك.'),
+ FQ('الرموز','داخل <span class="mono">" "</span> لا يفقد معناه:',['\\n و \\t و \\r','. و *','+ و ?','[ و ]'],'سلاسل هروب C.'),
+ FQ('الرموز','<span class="mono">a(bc|de)</span> لا تطابق:',['abde','abc','ade','الاثنتين abc و ade'],'إما bc أو de بعد a.'),
+ FQ('الرموز','الشرطة داخل <span class="mono">[ ]</span> محرف عادي إذا كانت:',['في البداية','بين حرفين','بعد رقم','في أي مكان'],'[-+] صحيح.'),
+ FQ('الرموز','<span class="mono">[-+]?[0-9]+</span> تطابق كاملة:',['-7','7.5','-','+-7'],'إشارة اختيارية ثم أرقام.'),
+ FQ('الرموز','تمثيل اللغات المنتظمة:',['RE و NFA و DFA','CFG فقط','Parse tree','Symbol table'],'ثلاث طرق.'),
+ FQ('الغموض','قاعدة الطريق الأطول:',['التعبير الذي يطابق السلسلة الأطول يفوز','المكتوب أولاً يفوز دائماً','التعبير الأطول كتابة يفوز','الأقصر يفوز'],'طول النص المطابق.'),
+ FQ('الغموض','قاعدتان طابقتا نفس النص بنفس الطول:',['تفوز المكتوبة أولاً','تفوز المكتوبة آخراً','خطأ','تُنفذ الاثنتان'],'Rule priority.'),
+ FQ('الغموض','<span class="mono">twoVars</span> مع قاعدة ID <span class="mono">[a-zA-Z]+</span>:',['ID(twoVars)','ID(two) ID(Vars)','keyword','خطأ'],'الطريق الأطول.'),
+ FQ('الغموض','لماذا النقطة إجبارية في الطرف الأيمن من تعبير العدد الحقيقي؟',['لأن العدد الصحيح قُبل بالطرف الأيسر، ولو اختيارية لحصل غموض','لأن flex يطلبها','لأن الأس يحتاجها','لأن \\. خطأ'],'5 كانت ستطابق الطرفين.'),
+ FQ('Flex','ينتج <span class="mono" dir="ltr">flex first.l</span>:',['lex.yy.c','a.exe','first.c','lex.l'],'ثم gcc.'),
+ FQ('Flex','القسم الإجباري بملف flex:',['Rules','User Subroutines','Definitions','Declarations'],'الدوال الفرعية اختيارية.'),
+ FQ('Flex','<span class="mono" dir="ltr">LETTER [a-zA-Z]</span> مكانها:',['قسم التعريفات','قسم القواعد','بين %{ %}','بعد %% الثانية'],'اسم لتعبير منتظم.'),
+ FQ('Flex','<span class="mono">yywrap()</span> ترجع 1 يعني:',['انتهت القراءة نهائياً','يوجد ملف آخر','خطأ','token رقم 1'],'تُستدعى عند نهاية الإدخال.'),
+ FQ('Flex','<span class="mono">*yytext</span>:',['أول محرف من النص المطابق','طوله','كل النص','قيمته العددية'],'char.'),
+ FQ('Flex','<span class="mono">yylval = atoi(yytext);</span>:',['تخزن قيمة الرقم المطابق كـ int','تطبع الرقم','ترجع NUMBER','تحسب طول النص'],'atoi نص إلى int.'),
+ FQ('Flex','<span class="mono">enum {NUMBER = 1, ADD, SUB, MUL, DIV, ABS, EOL}</span>: قيمة EOL؟',['7','6','8','0'],'1 إلى 7.'),
+ FQ('Flex','<span class="mono">enum {NUMBER = 258, ADD, SUB, MUL}</span>: قيمة MUL؟',['261','260','262','4'],'258، 259، 260، 261.'),
+ FQ('Flex','وضعنا النقطة أول قاعدة. flex:',['يعطي تحذير rule cannot be matched ويكمل البناء غالباً','يرفض الملف','لا يعطي شيئاً','يحذف القاعدة'],'تحذيرات لا تمنع البناء غالباً.'),
+ FQ('Flex','<span class="mono">yylex()</span> ترجع 0:',['عند نهاية الإدخال EOF','عند كل Enter','عند خطأ','عند أول رقم'],'فتخرج الحلقة.'),
+ FQ('Flex','مهام yylex الثلاث:',['Reading، Partitioning، matching','Lexing، Parsing، Linking','Reading، Writing، Executing','Scanning، Optimizing، Generating'],'من الملاحظة بالملف.'),
+ FQ('Flex','عند ربط flex مع Bison:',['main() واحدة فقط في ملف التحليل القواعدي','main في الملفين','لا حاجة لـ yylex','نحذف yywrap'],'لا يجوز أكثر من main.'),
+ FQ('Flex','<span class="mono" dir="ltr">[ \\t] { }</span>:',['تتجاهل المسافة و tab','تطبع مسافة','خطأ','تطبع tab'],'action فارغ.'),
+ FQ('Flex','لماذا امتداد ملفات flex هو l؟',['لأن Flex مطورة عن Lex','لأنه أول حرف من language','لأن gcc يطلب ذلك','اختيار عشوائي'],'نفس امتداد Lex.'),
+ FQ('Flex','مثال 3 (عداد) مع الدخل <span class="mono">Hi there!</span> ثم Enter ثم <span class="mono">ok</span> ثم Enter:',['Lines 2، Words 3، Chars 13','Lines 2، Words 3، Chars 11','Lines 1، Words 3، Chars 13','Lines 2، Words 2، Chars 13'],'Hi(2) مسافة(1) there(5) !(1) ↵(1) ok(2) ↵(1) = 13. (مفحوص مع flex)'),
+ FQ('Flex','الدخل <span class="mono">+</span> ثم Enter في مثال 2 (main بلا حلقة):',['لا يُطبع شيء','2','ADD','PLUS'],'return ADD تنهي yylex و main لا تطبع.')];
+const mk=()=>{const f=shuffle([...BANK]).slice(0,22).map(q=>({...q,ord:null}));const g=[];const ks=shuffle(['first','ex1','ex2','loop','third','dotfirst','tokens','defs','second','first','ex2','loop']);for(let i=0;i<8;i++)g.push(genOut(ks[i]));return shuffle([...f,...g])};
+Exam($('#ex'),{mk,mins:30,intro:'30 سؤالاً، 30 دقيقة: 22 نظرياً و 8 «ما الخرج». الأسئلة تتغير كل مرة. جهّز ورقة وقلماً.'});
+OutDrill($('#dm'),['first','ex1','ex2','loop','tokens','third','second','dotfirst','defs']);
+</script>

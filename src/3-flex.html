@@ -1,0 +1,279 @@
+<script type="application/json" meta>
+{"out":"practical/3-flex.html","lecture":"cc-p3","group":"المحاضرات العملية","title":"عملي 3: أداة Flex","short":"أداة Flex",
+"desc":"برامج Flex الثلاثة، الترجمة والتشغيل، أقسام ملف l.، yytext و yylval و yylex و yywrap، وإيجاد الخرج لدخل معين.",
+"h1":"Flex: من ملف l. إلى محلل مفرداتي يعمل",
+"lead":"أهم محاضرة. أسئلة الامتحان من نوع: <b>ما خرج هذا البرنامج لهذا الدخل؟</b> و<b>أكمل الكود الناقص</b>. كل خرج في المحاكيات هنا مطابق لـ flex الحقيقي.",
+"howto":["ابدأ بقسم التذكرة 01: نفس رموز عملي 2 مع تفاصيل جديدة.","في كل مثال: اقرأ الكود، اكتب الخرج على ورقة، ثم امشِ مع المحاكي «خطوة» «خطوة».","احفظ أوامر الترجمة الثلاثة وأقسام الملف الثلاثة.","أنهِ بقسم «تدريب على الخرج» حتى تجيب 10 صح متتالية."],
+"pic":"<svg viewBox='0 0 150 84' aria-hidden='true'><rect x='8' y='14' width='56' height='56' rx='6' class='o'/><text x='18' y='48' font-size='16' font-family='monospace' fill='currentColor'>%%</text><path d='M68 42H88' class='p'/><rect x='92' y='26' width='50' height='32' rx='6' class='p'/></svg>"}
+</script>
+
+<section id="recap" title="تذكرة: رموز التعابير بتفاصيل جديدة" group="التذكرة">
+  <div class="tw"><table><thead><tr><th>الفكرة</th><th>التفصيل</th></tr></thead><tbody>
+   <tr><td>Character class <span class="mono">[ ]</span></td><td data-answer>محارف متتالية (أحرف أو أرقام) مثل <span class="mono">[a-z]</span>: مجال. محارف غير متتالية مثل <span class="mono">[ae,]</span>: or ضمنية، الخرج محرف واحد: a أو e أو ,</td></tr>
+   <tr><td class="mono">[-9]</td><td data-answer>الشرطة هنا محرف <span class="en">Character</span> وليست مجالاً، لأنه لا يوجد بداية ونهاية للمجال</td></tr>
+   <tr><td>داخل <span class="mono">[ ]</span></td><td data-answer>معظم المحارف الخاصة تفقد معناها (مثل <span class="mono">. * +</span>) وتعامل كمحارف عادية. تبقى خاصة: <span class="mono">^</span> للنفي في البداية، <span class="mono">-</span> للمجال، و<span class="mono">\</span> للهروب</td></tr>
+   <tr><td class="mono">^</td><td data-answer>بداية سطر الإدخال. داخل الأقواس المربعة (بأولها): نفي</td></tr>
+   <tr><td class="mono">{ }</td><td data-answer><span class="mono">0{3}</span> أو <span class="mono">0{1,5}</span> (الصفر مرة على الأقل وخمس مرات على الأكثر). هنا المجال <b>فاصلة</b>، بينما في Character class هو إشارة <b>-</b></td></tr>
+   <tr><td class="mono">( )</td><td data-answer>تستخدم لتحديد الأولوية</td></tr>
+   <tr><td>المحرف يفقد معناه في 3 حالات</td><td data-answer>ضمن <span class="mono">" "</span>، وبعد <span class="mono">\</span>، وداخل <span class="mono">[ ]</span></td></tr>
+   <tr><td>ما لا يفقد معناه داخل <span class="mono">" "</span></td><td data-answer>محارف الهروب <span class="mono">\n \t \r</span>. لكي يفقد معناه نضع قبله <span class="mono">\</span></td></tr>
+   <tr><td>النص <span class="mono">\n</span> حرفياً</td><td data-answer>نضع <span class="mono">\</span> قبله: <span class="mono">\\n</span></td></tr>
+   <tr><td>مطابقة <span class="mono">\</span> نفسها</td><td data-answer><span class="mono">\\</span>. أما <span class="mono">\</span> واحدة فتجعل المحرف الذي بعدها حرفياً: <span class="mono">\.</span> نقطة عادية</td></tr>
+   <tr><td class="mono">.*</td><td data-answer><span class="mono">.</span> أي محرف ما عدا <span class="mono">\n</span>، و<span class="mono">*</span> صفر أو أكثر: صفر أو أكثر من أي محرف على <b>السطر نفسه</b></td></tr></tbody></table></div>
+  <div class="co warn"><span class="t">انتبه للنفي</span><span class="mono">^</span> تنفي فقط إذا جاءت <b>أول</b> محرف داخل <span class="mono">[ ]</span>. <span class="mono">[^ce]</span> = كل المحارف ما عدا c و e. أما <span class="mono">[a-z^ce]</span> فتعني: حرف من a إلى z، أو ^، أو c، أو e. (شرحنا هذا بقسم الأخطاء بالأسفل)</div>
+</section>
+
+<section id="steps" title="مراحل التحليل المفرداتي، ولماذا Flex" group="التذكرة">
+  <p class="prose">عند وجود كود بلغة عالية المستوى، نقرأ المحارف، نطابقها مع الـ regular expression المناسب، ثم ننتج الـ token الموافق. التحليل المفرداتي ثلاث خطوات:</p>
+  <ol class="prose"><li>قراءة المحارف.</li><li>مطابقتها مع التعبير المنتظم المناسب (<span class="en">matching</span>).</li><li>إنتاج <span class="en">token</span>.</li></ol>
+  <div class="cards"><div class="card"><h4>قبل Flex</h4>نكتب الكود بأنفسنا: نقرأ المحرف، إذا كان عدداً نضيفه لمتحول الكلمة، ثم نحرك المؤشر للمحرف التالي ونكرر حتى نهاية الملف، وبكل خطوة نقارن المحرف. هكذا كانت الترجمة سابقاً باستخدام حلقة while.</div>
+   <div class="card"><h4>مع Flex</h4>نكتب فقط الـ regular expression بالشكل الصحيح ونعطيه الـ action المناسب. Flex يستخدم في بناء المحلل المفرداتي: نكتب ملفاً امتداده <span class="mono">l</span> فيه regex و action مكتوبة بلغة C، ويكون الخرج <span class="mono">lex.yy.c</span> الذي يرسل إلى أداة <b>bison</b> التي تعمل كمحلل قواعدي.</div></div>
+  <ul class="prose"><li>الـ action (بأمثلتنا) عبارة عن عمليات طباعة للتأكد من صحة العمل.</li><li>أي أن أداة flex هي أداة <b>لتوليد</b> التحليل المفرداتي.</li></ul>
+</section>
+
+<section id="ex1" title="مثال 1: آلة حاسبة تطبع الـ Tokens" group="المثال الأول">
+  <p class="prose"><b>المطلوب</b>: برنامج يتعرف على رموز آلة حاسبة ويطبعها: العمليات <span class="mono">+ - * / |</span>، الأرقام، السطر الجديد، Tab، وأي محرف آخر.</p>
+  <div id="lx1"></div>
+  <div class="tw"><table><thead><tr><th>السطر</th><th>الشرح</th></tr></thead><tbody>
+   <tr><td class="mono">"+"</td><td data-answer>تعبير منتظم من محرف واحد. وضعناه بين <span class="mono">" "</span> لأننا نريد مطابقته <b>حرفياً</b> (+ وحدها تعني «مرة أو أكثر»)</td></tr>
+   <tr><td class="mono">{ printf(...); }</td><td data-answer>الـ action بين أقواس <span class="mono">{}</span>: تعليمة أو أكثر تنفذ عند قراءة التعبير. كل تعليمة تنتهي بفاصلة منقوطة. استخدمنا <span class="mono">printf</span> لأن flex مبنية على لغة C</td></tr>
+   <tr><td class="mono" dir="ltr">[0-9]+ ... %s, yytext</td><td data-answer><span class="mono">%s</span> يطبع قيمة المتحول بعد الفاصلة. <span class="mono">yytext</span> متحول معرّف مسبقاً من الأداة (لم نعرّفه نحن) يحوي الدخل الحالي (النص المطابق حالياً)</td></tr>
+   <tr><td class="mono">\n</td><td data-answer>السطر الجديد: يطبع NEWLINE</td></tr>
+   <tr><td class="mono" dir="ltr">[ \t] {}</td><td data-answer>مسافة أو tab. الـ action أقواس فارغة = <b>تجاهل</b>. يمكن أيضاً وضع فاصلة منقوطة للتجاهل</td></tr>
+   <tr><td class="mono">.</td><td data-answer>وضعناها في <b>نهاية</b> التعابير لأننا نرتب أولويات: تطابق أي محرف طوله واحد لم يطابق التعابير السابقة. لا يجوز وضعها في البداية</td></tr></tbody></table></div>
+  <div class="cards"><div class="card"><h4>printf</h4>تنسيقات <span class="mono">%d %f %s</span>. <span class="mono">%s</span> تعني أن الدخل الحالي string أو char. إذا أردنا التعامل معه كأرقام نحتاج تحويلاً (casting).</div>
+   <div class="card"><h4>على اليسار وعلى اليمين</h4>على اليسار التعبير المنتظم، وعلى اليمين الـ action الخاص به.</div></div>
+  <h3>ملاحظات التشغيل من الملف</h3>
+  <ul class="prose"><li>عندما أدخلنا <span class="mono">+</span> طبع <span class="mono">PLUS</span> ثم <span class="mono">NEWLINE</span>، لأننا ضغطنا Enter فتعرف عليها كسطر جديد.</li>
+   <li>عندما أدخلنا <span class="mono">++</span> طبع <span class="mono">PLUS</span> مرتين: التعبير المنتظم <span class="mono">"+"</span> طوله محرف واحد.</li>
+   <li><span class="mono">hello</span>: كل حرف <span class="mono">Mystery character</span> لأنه لا توجد قاعدة للحروف.</li><li>لإنهاء التنفيذ نضغط <span class="mono">Ctrl + C</span>.</li></ul>
+</section>
+
+<section id="dot" title="ماذا لو وضعنا النقطة أولاً؟" group="المثال الأول">
+  <p class="prose">إذا وضعنا <span class="mono">.</span> في بداية قسم القواعد، تظهر عادة <b>تنبيهات</b> <span class="en">(Warnings)</span> أثناء توليد الكود (ولا تمنع البناء غالباً) تفيد بوجود قواعد لا يمكن الوصول إليها: <span class="en mono">rule cannot be matched</span>. لأن النقطة تطابق أي محرف مفرد وتطغى على القواعد اللاحقة ذات الأولوية الأقل.</p>
+  <div id="lx2"></div>
+  <div class="tw"><table><thead><tr><th>القاعدة</th><th>يظهر تحذير؟</th><th>لماذا</th></tr></thead><tbody>
+   <tr><td class="mono">"+" "-" "*" "/" "|"</td><td data-answer>نعم</td><td data-answer>طولها محرف واحد، والنقطة قبلها تطابق نفس المحرف (تعادل، والنقطة أولاً)</td></tr>
+   <tr><td class="mono">[0-9]+</td><td data-answer>لا</td><td data-answer>عند ورود أكثر من رقم تفوز بالطريق الأطول</td></tr>
+   <tr><td class="mono" dir="ltr">[ \t]</td><td data-answer>نعم</td><td data-answer>محرف واحد، فتظهر حالة غموض ويُنفذ إجراء النقطة حسب الأولوية</td></tr>
+   <tr><td class="mono">\n</td><td data-answer>لا</td><td data-answer>النقطة لا تشمل السطر الجديد</td></tr></tbody></table></div>
+  <div class="co memo"><span class="t">للحفظ</span>النقطة دائماً <b>آخر</b> قاعدة. بالأول تأكل كل القواعد ذات المحرف الواحد.</div>
+</section>
+
+<section id="run" title="الترجمة والتشغيل COMPILE AND RUN" group="التشغيل">
+  <div class="flow"><span class="bx">first.l</span><span class="ar">→</span><span class="lb">flex</span><span class="ar">→</span><span class="bx">lex.yy.c</span><span class="ar">→</span><span class="lb">gcc</span><span class="ar">→</span><span class="bx">a.exe</span><span class="ar">→</span><span class="lb">a &lt; input</span><span class="ar">→</span><span class="bx t">output</span></div>
+  <div class="tw"><table><thead><tr><th>الأمر</th><th>ماذا يعمل</th></tr></thead><tbody>
+   <tr><td class="mono" dir="ltr">flex first.l</td><td data-answer>يُدخل ملف الـ source (<span class="mono">first.l</span>) على الـ compiler الخاص بـ flex، فيتولد ملف بلغة C اسمه <span class="mono">lex.yy.c</span></td></tr>
+   <tr><td class="mono" dir="ltr">gcc lex.yy.c</td><td data-answer>يُدخل <span class="mono">lex.yy.c</span> على C compiler، فيتولد ملف تنفيذي اسمه <span class="mono">a.exe</span></td></tr>
+   <tr><td class="mono" dir="ltr">a &lt; testInput</td><td data-answer>يشغّل الملف التنفيذي ويعطيه بيانات من ملف، فينتج tokens (الخرج)</td></tr></tbody></table></div>
+  <ul class="prose"><li>الملف التنفيذي <span class="mono">a</span> هو المحلل المفرداتي. ويمكننا تغيير اسمه.</li><li>ملف <span class="mono">lex.yy.c</span> فيه تعليمات C توافق التعليمات التي كتبناها (التعابير المنتظمة) لكن بلغة C.</li>
+   <li><span class="mono">.exe</span> امتداد الملف التنفيذي الناتج بعد ترجمة ملف C بمترجم C مثل gcc. تشغيله ينفذ البرنامج ويظهر الخرج.</li>
+   <li>ننشئ ملفاً نصياً عادياً (<span class="mono">.txt</span>) ونغير امتداده إلى <span class="mono">l</span>. هذا الامتداد قياسي لملفات توصيف المحلل المعجمي، لأن Flex أداة مطورة عن <b>Lex</b> وتعتمد نفس الامتداد.</li>
+   <li>عند التعديل على الملف يجب حفظه، وفي كل مرة نعدّل يجب أن نعيد البناء من البداية.</li><li><span class="mono">yy</span> اسم افتراضي يولده flex.</li></ul>
+  <h3>رتّب أوامر التشغيل</h3><div class="lab" id="ord"></div>
+  <h3>مخطط عمل أداة FLEX</h3>
+  <div class="flow"><span class="bx">Source (Table of regular expressions and Program fragments)</span><span class="ar">→</span><span class="bx t">fLex</span><span class="ar">→</span><span class="bx">Lex.yy.c</span></div>
+  <div class="flow"><span class="bx">Lex.yy.c</span><span class="ar">→</span><span class="bx t">C Compiler</span><span class="ar">→</span><span class="bx">a.exe</span></div>
+  <p class="prose">يُمرَّر ملف المصدر (الذي يحتوي جدول التعابير المنتظمة ومقاطع البرنامج "actions") إلى Flex فيولد ملف C باسم <span class="mono">lex.yy.c</span>، ثم يُترجم بمترجم C لإنتاج البرنامج التنفيذي <span class="mono">a.exe</span>.</p>
+</section>
+
+<section id="impl" title="تنفيذ المحلل المعجمي Lexer Implementation" group="التشغيل">
+  <div class="flow"><span class="bx">Lexer Specification</span><span class="ar">→</span><span class="lb">lexer generator</span><span class="ar">→</span><span class="bx t">Lexer</span></div>
+  <div class="flow"><span class="lb">stream of characters</span><span class="ar">→</span><span class="bx t">Lexer</span><span class="ar">→</span><span class="lb">stream of tokens</span></div>
+  <p class="prose">يتم التنفيذ باستخدام مولّد محلل معجمي (<span class="en">Lexer Generator</span>): يُدخل توصيف المحلل المعجمي (<span class="en">Lexer Specification</span>) إلى المولّد فينتج المحلل المعجمي (<span class="en">Lexer</span>)، الذي يستقبل تدفق المحارف ليُخرج تدفق الرموز.</p>
+  <ul class="prose"><li>لدينا طريقتان للإدخال: كتابة الدخل مباشرة في الـ cmd، أو تمرير ملف مكتوب فيه الدخل.</li>
+   <li>عند تشغيل flex على ملف l داخل مجلد، ينتج ملف واحد افتراضي باسم <span class="mono">lex.yy.c</span>. إذا شغّلنا flex على ملف l آخر في نفس المجلد يحدث استبدال / كتابة فوق الملف (<span class="en">overwrite</span>).</li>
+   <li>عند ترجمة <span class="mono">lex.yy.c</span> بـ gcc ينتج ملف تنفيذي بلاحقة exe. لاختبار دخل جديد: <span class="mono" dir="ltr">a &lt; input.txt</span></li>
+   <li>إذا أردنا نفس الـ action لأكثر من تعبير، نضع هذه التعابير ضمن الأقواس المربعة مع الانتباه لعدم ترك مسافة بينها، مثل <span class="mono" dir="ltr">[-+*] print...</span></li></ul>
+  <div class="co exam"><span class="t">yylex تقوم بثلاث مهمات</span>1. <b>Reading</b>: القراءة من ملف الإدخال. 2. <b>Partitioning</b>: التقسيم لمجموعة وحدات معجمية. 3. <b>matching</b>: مطابقة هذه الوحدات مع التعابير المنتظمة المعرّفة في قسم القواعد، ثم تنفيذ الإجراء (Action) المرافق لكل قاعدة.</div>
+</section>
+
+<section id="install" title="تنصيب البرنامج على Windows" group="التشغيل">
+  <ol class="prose"><li>ثبّت Flex و Bison في المسار <span class="mono">C:\gnuwin32</span>: نفتح <span class="mono">bison-2.1.exe</span> وننصبه في <span class="mono">C:\GnuWin32</span>، ثم <span class="mono">flex-2.5.4a-1.exe</span> في نفس المسار.</li>
+   <li>ننصّب <span class="en">Flex Windows (Lex and Yacc)</span> في مساره الافتراضي <span class="mono">C:\Flex Windows</span>.</li>
+   <li>ننسخ <span class="mono">gcc.exe</span> من <span class="mono">C:\Flex Windows\gcc\bin</span> ونلصقه في <span class="mono">C:\GnuWin32\bin</span>. (بطريقة أخرى بالملف: فك ضغط minGw64 إلى <span class="mono">C:\</span> وأضف مسار مجلد bin إلى متغير البيئة path)</li>
+   <li>نكتب الكود بالمفكرة (notepad) باسم <span class="mono">first.l</span>، وننسخ ملفات l إلى <span class="mono">C:\GnuWin32\bin</span>.</li>
+   <li>نفتح موجه الأوامر cmd وننتقل: <span class="mono" dir="ltr">cd..</span> ثم <span class="mono" dir="ltr">cd gnuwin32</span> ثم <span class="mono" dir="ltr">cd bin</span> لنصل إلى <span class="mono" dir="ltr">C:\GnuWin32\bin&gt;</span>، وننفذ الأوامر الثلاثة.</li></ol>
+  <div class="co note"><span class="t">أشهر سؤال</span>ما الملف الذي ينتجه <span class="mono">flex first.l</span>؟ <b class="mono">lex.yy.c</b>. وما الذي ينتجه <span class="mono">gcc lex.yy.c</span>؟ <b class="mono">a.exe</b>.</div>
+</section>
+
+<section id="enum" title="مثال 2: enum و return" group="المثال الثاني">
+  <p class="prose"><b>تعريف نوع تعدادي للرموز (enum yytokentype)</b>: نتعرف على المفردات ونعمل <span class="mono">return</span> للقواعد. يُفضّل تعريف نوع تعدادي (enum) لتمييز كل token وإرجاعه عبر return، بدلاً من إرجاع سلاسل نصية (string) أبطأ وأكثر عرضة للأخطاء عند المقارنة.</p>
+  <pre class="code">enum yytokentype {
+    NUMBER = 1,
+    ADD,   /* 2 */
+    SUB,   /* 3 */
+    MUL,   /* 4 */
+    DIV,   /* 5 */
+    ABS,   /* 6 */
+    EOL    /* 7 */
+};</pre>
+  <div class="co note"><span class="t">ملاحظة</span>الـ index في enum يبدأ من <b>الصفر</b>. جعلنا أول متحول <span class="mono">NUMBER = 1</span> ليبدأ من الواحد، والباقي يزيد 1 كل مرة.</div>
+  <p class="prose">تُربط كل قاعدة بإرجاع اسم الرمز المعرّف في enum (أي الـ index). عند مطابقة عدد <span class="mono">[0-9]+</span> يُخزَّن قيمته العددية في <span class="mono" dir="ltr">yylval = atoi(yytext);</span> ثم يُرجع NUMBER.</p>
+  <div id="lx3"></div>
+  <div class="co exam"><span class="t">لماذا الدخل + لا يطبع شيئاً؟</span>لأن القاعدة عملت <span class="mono">return</span> لأول رمز قبله. <span class="mono">return</span> تعيد الرمز فوراً إلى الدالة المستدعية وتنهي الاستدعاء الحالي لـ <span class="mono">yylex()</span>. و main تستدعيها مرة واحدة فقط، فينتهي البرنامج. يعني حتى لو كتبنا <span class="mono">++**</span> سيقرأ أول رمز ويعمله بدون ما يقرأ باقي الرموز.</div>
+</section>
+
+<section id="loop" title="طباعة قيم الأرقام: yylex() داخل حلقة" group="المثال الثاني">
+  <pre class="code">int tok;
+while ((tok = yylex()) != 0) {
+    if (tok == NUMBER) {
+        printf(" = %d\n", yylval);
+    }
+}</pre>
+  <p class="prose">عند استدعاء <span class="mono" dir="ltr">tok = yylex();</span> إذا كان <span class="mono" dir="ltr">tok == NUMBER</span> نطبع قيمة العدد المخزنة في <span class="mono">yylval</span>. لمتابعة قراءة بقية الرموز المدخلة نضع <span class="mono">yylex()</span> داخل حلقة تكرار حتى نهاية الإدخال.</p>
+  <div id="lx4"></div>
+  <div class="tw"><table><thead><tr><th>الاسم</th><th>المعنى</th></tr></thead><tbody>
+   <tr><td class="mono">atoi</td><td data-answer>تابع موجود في C يحول نصاً من أرقام (ascii) إلى int. مثال: <span class="mono">"42"</span> تصبح 42</td></tr>
+   <tr><td class="mono">yytext</td><td data-answer>يحوي النص المطابق حالياً كسلسلة نصية</td></tr>
+   <tr><td class="mono">*yytext</td><td data-answer>يقرأ <b>أول محرف</b> (char) في السلسلة المطابقة حالياً</td></tr>
+   <tr><td class="mono">yylval</td><td data-answer>متحول نخزن فيه قيمة الرمز (هنا: قيمة العدد)</td></tr>
+   <tr><td class="mono" dir="ltr">tok = yylex()</td><td data-answer>استدعاء داخل حلقة يبدأ عمل المحلل اللفظي لجلب الـ token التالي. طالما ترجع token فهناك مدخلات. عند نهاية ملف الإدخال (EOF) ترجع 0</td></tr></tbody></table></div>
+  <h3>لقطة <span class="mono">second2.l</span> من الملف: لماذا 259 و 264؟</h3>
+  <p class="prose">الملف يعرض خرج <span class="mono">second2.l</span> بدون كوده: الدخل <span class="mono">+</span> أعطى 259 ثم 264، و <span class="mono">*</span> أعطى 261 ثم 264. هذه الأرقام تطابق enum يبدأ من <b>258</b> (الترقيم الذي يستخدمه Bison للـ tokens): <span class="mono" dir="ltr">NUMBER=258</span>، <span class="mono" dir="ltr">ADD=259</span>، <span class="mono" dir="ltr">SUB=260</span>، <span class="mono" dir="ltr">MUL=261</span>، <span class="mono" dir="ltr">DIV=262</span>، <span class="mono" dir="ltr">ABS=263</span>، <span class="mono" dir="ltr">EOL=264</span>، و main تطبع كل token. اختر «second2.l» بالمحاكي فوق.</p>
+  <div class="co memo"><span class="t">لا تخلط</span>مع <span class="mono">NUMBER = 1</span>: ADD = 2، MUL = 4، EOL = 7. مع <span class="mono">NUMBER = 258</span>: ADD = 259، MUL = 261، EOL = 264. احسب دائماً من أول قيمة.</div>
+</section>
+
+<section id="format" title="FLEX: التعريف، القاعدتان، والشكل العام للملف" group="بنية ملف Flex">
+  <p class="prose"><b>Flex</b> أداة لتوليد محلل معجمي (<span class="en">lexer</span>) أو ماسح (<span class="en">scanner</span>) تلقائياً انطلاقاً من ملف توصيف (<span class="en">lex specification</span>) بامتداد <span class="mono">.l</span>. المحلل المعجمي يجري التحليل المعجمي: تقسيم تدفق الإدخال إلى وحدات ذات معنى تسمى رموزاً (tokens).</p>
+  <div class="co exam"><span class="t">قاعدتان أساسيتان في FLEX</span>1. يطابق lex دائماً أطول رمز (token) ممكن (من حيث عدد المحارف). 2. إذا كان هناك رمزان محتملان أو أكثر بالطول نفسه، فالأولوية للرمز الذي تعبيره المنتظم معرّف أولاً في ملف توصيف Flex.</div>
+  <pre class="code">%{
+... User Declarations ...
+%}
+... definitions ...
+%%
+... rules ...
+%%
+... user subroutines ...</pre>
+  <ul class="prose"><li>في بنية Flex القياسية، قسم القواعد <span class="en">(Rules)</span> <b>إجباري</b>، وقسم الدوال الفرعية للمستخدم <span class="en">(User Subroutines)</span> <b>اختياري</b> (لكنه مهم في بعض الحالات).</li>
+   <li>عند الكتابة بين علامتي <span class="mono">%%</span> يجب الكتابة من أقصى اليسار بدون أي فراغ، لأن الفراغ يُفهم على أنه محرف.</li></ul>
+  <h3>لعبة: في أي قسم يُكتب هذا السطر؟</h3><div class="lab"><div class="lab-h"><span class="ttl">القسم الصحيح</span><span class="spacer"></span><b id="gS"></b></div><div id="g"></div></div>
+</section>
+
+<section id="sections" title="الأقسام الثلاثة بالتفصيل" group="بنية ملف Flex">
+  <div class="tw"><table><thead><tr><th>القسم</th><th>مكانه</th><th>ماذا نكتب فيه</th></tr></thead><tbody>
+   <tr><td>الأول: <span class="en">USER Declarations</span> (تصريحات المستخدم)</td><td data-answer>الجزء الأول من ملف مصدر Flex، يُحاط بالرمزين <span class="mono">%{</span> و <span class="mono">%}</span></td><td data-answer>تعليمات وتصريحات بلغة C: تضمين المكتبات <span class="mono">#include</span>، تعريف الثوابت والمتغيرات والأنماط التعدادية enum وترويسات الدوال. تصبح متاحة في مقاطع الإجراءات (Actions) وداخل الدوال الفرعية. نعرّف المتحولات بأنواع C: <span class="mono">int, double...</span></td></tr>
+   <tr><td>الثاني: التعريفات</td><td data-answer>بين <span class="mono">%}</span> وبداية القواعد <span class="mono">%%</span></td><td data-answer>أسماء رمزية أو اختصارات للتعابير المنتظمة لتسهيل قراءتها وإعادة استخدامها: <span class="mono" dir="ltr">DIGITS [0-9]</span>، <span class="mono" dir="ltr">LETTER [a-zA-Z]</span></td></tr>
+   <tr><td>الثالث: القواعد <span class="en">THE RULES SECTION</span></td><td data-answer>بين <span class="mono">%%</span> و <span class="mono">%%</span></td><td data-answer>كل قاعدة نمط (pattern) يُعبَّر عنه بتعبير منتظم، متبوعاً بإجراء (action) ينفذ عند حدوث المطابقة: <span class="mono" dir="ltr">&lt;pattern&gt; {&lt;action to take when matched&gt;}</span></td></tr></tbody></table></div>
+  <p class="prose">للتوضيح: في القواعد نكتب <span class="mono">{DIGITS}+</span> بدل <span class="mono">[0-9]+</span>، لأننا عوضنا عن <span class="mono">[0-9]</span> بالاسم DIGITS. ومثال قاعدة: <span class="mono" dir="ltr">[A-Za-z]* { printf("this is a word"); }</span> يطابق سلسلة حروف وينفذ الطباعة.</p>
+  <h3>مثال التعريفات DIGIT و OPR</h3>
+  <div id="lx5"></div>
+  <p class="prose">نعرّف بالترويسة <span class="mono">#include &lt;stdio.h&gt;</span>، وفي قسم التعريفات <span class="mono" dir="ltr">DIGIT [0-9]</span> و <span class="mono" dir="ltr">OPR [-+*/()]</span>. في القواعد يطابق <span class="mono">{DIGIT}+</span> ليخزن <span class="mono" dir="ltr">yylval = atoi(yytext);</span> ويرجع INTEGER، ويطابق <span class="mono">{OPR}</span> ليرجع <span class="mono">*yytext</span>: أول محرف، ورقمه هو كود ASCII (مثلاً <span class="mono">+</span> = 43، <span class="mono">(</span> = 40).</p>
+  <div class="co note"><span class="t">ملاحظة</span>إجراء القاعدة (الـ action) هو مقطع من كود C عادي. يمكن لإجراءات القواعد استخدام أي قيمة معرّفة في قسم تصريحات المستخدم، بما في ذلك المتغيرات والدوال الخاصة: <span class="mono">yytext</span>، <span class="mono">yypos</span>...</div>
+  <div class="tw"><table><thead><tr><th>الدالة / المتغير</th><th>المعنى</th></tr></thead><tbody>
+   <tr><td class="mono">yylex()</td><td data-answer>تُستدعى من الدالة <span class="mono">main()</span> لبدء عمل المحلل المعجمي. Flex يولدها تلقائياً بناءً على القواعد والتعابير التي كتبتها في ملف l. ويعيد توليدها عند كل تشغيل له على ملف l</td></tr>
+   <tr><td class="mono">yywrap()</td><td data-answer>تُستدعى بواسطة <span class="mono">yylex()</span> عند الوصول إلى نهاية الإدخال، لتقرر هل انتهت القراءة نهائياً أم أن هناك ملفاً آخر يجب الانتقال إليه. المبرمج يكتب تعريفاً مخصصاً لها. <span class="mono">return 1</span> = انتهى</td></tr>
+   <tr><td class="mono">yypos</td><td data-answer>متغير عددي صحيح (int) يعرّفه المبرمج يدوياً في Flex لتتبع موضع (عمود أو إزاحة) الرمز الحالي في الإدخال، فيساعد في تحديد موقع الرموز أو الأخطاء بدقة</td></tr></tbody></table></div>
+</section>
+
+<section id="third" title="مثال 3: عدّاد الأسطر والكلمات والمحارف" group="المثال الثالث">
+  <p class="prose">أبسط برنامج Lex لحساب عدد الأسطر (lines) والكلمات (words) والمحارف (chars) في ملف نصي.</p>
+  <div id="lx6"></div>
+  <ul class="prose"><li>في منطقة التصريحات نعرّف العدادات الثلاثة، وفي القواعد نعرّف التعابير للكلمات والأسطر والمحارف.</li>
+   <li>عند مطابقة <span class="mono">[a-zA-Z]+</span> (الكلمات هي أي تتابع من الأحرف الإنكليزية الصغيرة أو الكبيرة) يزيد عداد الكلمات، ويزيد عداد المحارف بطول الكلمة.</li>
+   <li>عند <span class="mono">\n</span> (الـ enter تدل على سطر جديد وعلى محرف أيضاً) يزيد عداد الأسطر وعداد المحارف.</li>
+   <li>ويزيد عداد المحارف للمحارف الأخرى (أي شيء آخر فهو محرف).</li>
+   <li>تطبع النتائج في main بعد انتهاء <span class="mono">yylex()</span>، لأن الطباعة في main تضمن ظهور المجموع النهائي بعد انتهاء المسح الكامل للملف، بدلاً من طباعته داخل كل قاعدة أثناء التنفيذ.</li>
+   <li><span class="mono">strlen</span>: دالة في C ترجع طول السلسلة. مثل <span class="mono">strlen(yytext)</span> لإيجاد طول النص المطابق حالياً.</li></ul>
+  <div class="tw"><table><thead><tr><th>السطر</th><th>كلمات</th><th>محارف (مع ↵)</th></tr></thead><tbody>
+   <tr><td class="mono">Nadia</td><td>1</td><td>5 + 1 = 6</td></tr><tr><td class="mono">Ruba henawi</td><td>2</td><td>11 + 1 = 12</td></tr><tr><td class="mono">98</td><td>0</td><td>2 + 1 = 3</td></tr><tr><td class="mono">76</td><td>0</td><td>2 + 1 = 3</td></tr><tr><td class="mono">Blue Bits</td><td>2</td><td>9 + 1 = 10</td></tr><tr><td class="mono">Hello</td><td>1</td><td>5 + 1 = 6</td></tr>
+   <tr><td><b>المجموع: 6 أسطر</b></td><td><b>6</b></td><td><b>40</b></td></tr></tbody></table></div>
+  <div class="co memo"><span class="t">للحساب</span>الأرقام <b>ليست</b> كلمات، لكنها محارف. المسافة محرف. كل Enter سطر ومحرف معاً.</div>
+  <div class="co note"><span class="t">الربط مع Bison</span>عند الربط بين ملف التحليل المفرداتي (<span class="mono">.l/flex</span>) وملف التحليل القواعدي (<span class="mono">Bison / .y</span>)، لا يجوز وجود أكثر من دالة <span class="mono">main()</span> في البرنامج. لذا نكتفي بوضع <span class="mono">main()</span> في ملف التحليل القواعدي دون تكرارها في ملف التحليل المفرداتي.</div>
+</section>
+
+<section id="drill" title="تدريب على الخرج: أسئلة بلا نهاية" group="التدريب">
+  <div class="co exam"><span class="t">شكل الامتحان</span>بالفحص لا يوجد كتابة كود كامل من البداية للنهاية. الأسئلة: إكمال كود ناقص، أو كتابة الخرج لمجموعة تعليمات ذات دخل محدد، أو أسئلة شبه مؤتمتة.</div>
+  <p class="prose">كل سؤال: برنامج من الملف ودخل جديد. الخيارات الخاطئة هي ما ينتج لو طبقت قاعدة خطأ (أقصر تطابق، آخر قاعدة عند التعادل، نسيان return...).</p>
+  <div class="lab" id="dr"></div>
+</section>
+
+<section id="fixes" title="أخطاء الملف الداعم" group="المراجعة">
+  <p class="prose">فحصنا كل نمط في الملف مع flex 2.6.4 الحقيقي:</p>
+  <div class="fix"><h4>1. <span class="mono">[a-z^ce]</span> «جميع الأحرف من a إلى z ما عدا c و e» (صفحة 01)</h4><div class="bd"><p><span class="lb2">الإثبات:</span> flex مع الدخل <span class="mono">abcde^Z</span> يطابق a و b و <b>c</b> و d و <b>e</b> و <b>^</b>. الـ <span class="mono">^</span> تنفي فقط إذا كانت <b>أول</b> محرف بعد <span class="mono">[</span>، وهذا ما يقوله الملف نفسه بنفس الصفحة: «إذا جاء داخل الأقواس المربعة فيعبر عن النفي» و«^ للنفي في البداية».</p><p><span class="lb2">الصحيح:</span> <span class="mono">[^ce]</span> = أي محرف ما عدا c و e. وإذا أردت حرفاً صغيراً ما عدا c و e: <span class="mono">[abdf-z]</span>.</p></div></div>
+  <div class="fix"><h4>2. <span class="mono" dir="ltr">OPR [+-\*/()]</span> (صفحة 10)</h4><div class="bd"><p><span class="lb2">الإثبات:</span> flex يرفض الملف: <span class="en mono">negative range in character class</span>. الشرطة بين <span class="mono">+</span> و <span class="mono">\*</span> تصنع مجالاً من + (كود 43) إلى * (كود 42)، وهو معكوس. وهذا يناقض ملاحظة عملي 2 أن - تستخدم للمجالات.</p><p><span class="lb2">الصحيح:</span> <span class="mono" dir="ltr">OPR [-+*/()]</span> (الشرطة بالبداية). وهذا ما يستخدمه المحاكي في قسم الأقسام الثلاثة.</p></div></div>
+</section>
+
+<script data>
+const DATA={
+why:[
+ ['ما الأوامر الثلاثة لترجمة وتشغيل برنامج flex، وما ناتج كل أمر؟','flex first.l ينتج lex.yy.c. ثم gcc lex.yy.c ينتج a.exe. ثم a < testInput يشغل المحلل على ملف الدخل ويطبع الخرج.'],
+ ['اذكر أقسام ملف flex.','1. تصريحات المستخدم بين %{ و %}: كود C (include، متغيرات، enum). 2. التعريفات: أسماء للتعابير مثل DIGIT [0-9]. 3. القواعد بين %% و %%: pattern ثم action. ثم الدوال الفرعية للمستخدم بعد %% الثانية (اختياري).'],
+ ['علّل: نضع النقطة في نهاية قسم القواعد.','لأن النقطة تطابق أي محرف مفرد. لو كانت أولاً لطغت على كل القواعد ذات المحرف الواحد (تعادل بالطول والنقطة مكتوبة أولاً)، ويعطي flex تحذير rule cannot be matched.'],
+ ['لماذا مثال 2 مع الدخل + لا يطبع شيئاً؟','القاعدة تعمل return ADD، فتنتهي yylex() فوراً وترجع لـ main التي تستدعيها مرة واحدة فقط، فينتهي البرنامج بدون طباعة.'],
+ ['ما المهام الثلاث لـ yylex؟','Reading: القراءة من ملف الإدخال. Partitioning: التقسيم لوحدات معجمية. matching: مطابقتها مع التعابير المنتظمة في قسم القواعد وتنفيذ الإجراء المرافق.'],
+ ['ما الفرق بين yytext و *yytext و yylval؟','yytext النص المطابق حالياً كسلسلة. *yytext أول محرف منه. yylval متحول نخزن فيه قيمة الرمز، مثل yylval = atoi(yytext).'],
+ ['لماذا نطبع النتائج في مثال 3 داخل main؟','لأن الطباعة بعد انتهاء yylex() تضمن ظهور المجموع النهائي بعد المسح الكامل للملف، بدل الطباعة داخل كل قاعدة.'],
+ ['متى يعطي flex التحذير rule cannot be matched؟','عندما توجد قاعدة لا يمكن الوصول إليها: قاعدة قبلها تطابق نفس النص دائماً بطول أكبر أو مساوٍ، مثل وضع النقطة في بداية القواعد.']],
+quiz:[
+ ['recap','`[ae,]` تطابق:',['محرفاً واحداً: a أو e أو ,','السلسلة ae,','من a إلى e','a و e فقط'],0,'محارف غير متتالية: or ضمنية.'],
+ ['recap','داخل `[ ]` أي محرف يبقى خاصاً؟',['^ في البداية و - للمجال و \\ للهروب','. و * و +','كل المحارف تبقى خاصة','لا شيء'],0,'. * + تصبح محارف عادية داخل الأقواس.'],
+ ['recap','في `0{1,5}` المجال يُكتب بـ:',['فاصلة','شرطة -','نقطتين ..','مسافة'],0,'في Character class بالشرطة، وفي { } بالفاصلة.'],
+ ['recap','لمطابقة النص `\\n` حرفياً (شرطة مائلة ثم n) نكتب:',['\\\\n','\\n','"\\n"','[\\n]'],0,'\\n وحدها سطر جديد حتى داخل " ".'],
+ ['recap','`.*` تطابق:',['صفراً أو أكثر من أي محرف على السطر نفسه','كل الملف','نقطة ثم نجمة','سطراً واحداً مع \\n'],0,'النقطة لا تطابق \\n.'],
+ ['recap','`[a-z^ce]` مع الدخل `c`:',['تطابق c','لا تطابق c','خطأ في flex','تطابق فقط إذا بأول السطر'],0,'^ ليست بأول الأقواس، فهي محرف عادي و c موجودة صراحة.'],
+ ['steps','خطوات التحليل المفرداتي بالترتيب:',['قراءة المحارف، المطابقة مع regex، إنتاج token','إنتاج token، القراءة، المطابقة','المطابقة، القراءة، بناء الشجرة','القراءة، بناء الشجرة، إنتاج token'],0,'ثلاث خطوات.'],
+ ['steps','خرج flex `lex.yy.c` يرسل إلى:',['bison الذي يعمل كمحلل قواعدي','gcc فقط ولا شيء آخر','المفسر','Symbol table'],0,'كما بالملف: يرسل إلى bison.'],
+ ['steps','أداة flex هي:',['أداة لتوليد التحليل المفرداتي','محلل قواعدي','مترجم C','مفسر'],0,'Lexer generator.'],
+ ['ex1','لماذا كتبنا `"+"` بين علامتي اقتباس؟',['لنطابقها حرفياً، لأن + وحدها تعني مرة أو أكثر','لأن flex لا يقبل الرموز','لتطبع PLUS مرتين','لأنها string'],0,'داخل " " تفقد معناها الخاص.'],
+ ['ex1','الدخل `++` ثم Enter في مثال 1:',['PLUS ثم PLUS ثم NEWLINE','PLUS ثم NEWLINE','Mystery character ++','NUMBER ++'],0,'"+" طوله محرف واحد، فيطابق مرتين.'],
+ ['ex1','الدخل `12+3` ثم Enter:',['NUMBER 12 ثم PLUS ثم NUMBER 3 ثم NEWLINE','NUMBER 1 ثم NUMBER 2 ثم PLUS ثم NUMBER 3 ثم NEWLINE','NUMBER 12+3 ثم NEWLINE','Mystery character 12+3'],0,'[0-9]+ يأخذ الأطول: 12.'],
+ ['ex1','`[ \\t] {}` تعني:',['تجاهل المسافة و tab','اطبع مسافة','خطأ: action فارغ','اطبع tab'],0,'أقواس فارغة = لا تعمل شيئاً.'],
+ ['ex1','`yytext`:',['متحول معرّف مسبقاً من الأداة يحوي النص المطابق حالياً','متحول نعرّفه نحن بقسم التصريحات','دالة تقرأ ملف','قيمة enum'],0,'لم نعرّفه نحن.'],
+ ['dot','وضعنا `.` أول قاعدة في مثال 1. أي قاعدة لا يظهر لها تحذير؟',['[0-9]+','"+"','"|"','[ \\t]'],0,'[0-9]+ تفوز بالطول عند أكثر من رقم. و \\n أيضاً بلا تحذير.'],
+ ['dot','مع النقطة أولاً، الدخل `+` ثم Enter يطبع:',['Mystery character + ثم NEWLINE','PLUS ثم NEWLINE','PLUS فقط','Mystery character + ثم Mystery character ↵'],0,'تعادل بالطول والنقطة أولاً. و \\n لا تطابقها النقطة.'],
+ ['dot','لماذا لا يظهر تحذير لقاعدة `\\n` رغم النقطة أولاً؟',['لأن النقطة لا تشمل السطر الجديد','لأن \\n أطول','لأن \\n مكتوبة أولاً','لأن flex يتجاهل \\n'],0,'النقطة = أي محرف ما عدا \\n.'],
+ ['run','`flex first.l` ينتج:',['lex.yy.c','a.exe','first.c','output.txt'],0,'ثم gcc lex.yy.c ينتج a.exe.'],
+ ['run','`gcc lex.yy.c` ينتج:',['a.exe','lex.yy.c','first.l','yylex'],0,'مترجم C ينتج الملف التنفيذي.'],
+ ['run','الملف التنفيذي `a` هو:',['المحلل المفرداتي','المحلل القواعدي','ملف C','ملف التوصيف'],0,'الذي يقرأ الدخل ويطبع tokens.'],
+ ['run','لماذا امتداد الملف `.l`؟',['لأن Flex مطورة عن Lex وتعتمد نفس الامتداد','لأنه اختصار language','لأن gcc يطلبه','لأنه ملف نصي'],0,'امتداد قياسي لملفات توصيف المحلل المعجمي.'],
+ ['run','عدّلنا ملف l. ماذا نفعل؟',['نحفظه ونعيد البناء من البداية (flex ثم gcc)','نشغل a.exe مباشرة','نعيد gcc فقط','لا شيء'],0,'كل تعديل يحتاج بناء جديد.'],
+ ['impl','شغّلنا flex على ملفي l مختلفين في نفس المجلد:',['يُكتب فوق lex.yy.c (overwrite)','ينتج lex.yy.c و lex.yy2.c','يعطي خطأ','يدمجهما'],0,'اسم الملف الناتج افتراضي واحد.'],
+ ['impl','أي مما يلي ليس من مهام `yylex`؟',['بناء Parse tree','Reading','Partitioning','matching'],0,'الشجرة للمحلل القواعدي.'],
+ ['impl','نفس الـ action لعدة رموز نكتبها:',['داخل [ ] بدون مسافات بينها، مثل [-+*]','بفاصلة بين كل نمط','بأسطر منفصلة فقط','بين " " مع مسافات'],0,'مع الانتباه لعدم ترك مسافة.'],
+ ['install','أين ننسخ `gcc.exe` حسب الملف؟',['C:\\GnuWin32\\bin','C:\\Flex Windows','C:\\Windows','سطح المكتب'],0,'من C:\\Flex Windows\\gcc\\bin إلى C:\\GnuWin32\\bin.'],
+ ['install','أين ننصب Flex و Bison؟',['C:\\GnuWin32','C:\\Program Files','C:\\Flex Windows\\gcc','D:\\'],0,'bison-2.1.exe ثم flex-2.5.4a-1.exe بنفس المسار.'],
+ ['enum','`enum {NUMBER = 1, ADD, SUB, MUL}`: قيمة MUL؟',['4','3','2','1'],0,'1، 2، 3، 4.'],
+ ['enum','لماذا كتبنا `NUMBER = 1`؟',['لأن index الـ enum يبدأ من الصفر، ونريده يبدأ من 1','لأن flex يطلبها','لأن NUMBER أول token','لأن yylval = 1'],0,'yylex ترجع 0 عند نهاية الملف، فلا نعطي 0 لأي token.'],
+ ['enum','لماذا نفضل enum على إرجاع سلاسل نصية؟',['السلاسل أبطأ وأكثر عرضة للأخطاء عند المقارنة','enum أطول','السلاسل لا تُطبع','flex لا يقبل string'],0,'كما بالملف.'],
+ ['enum','مثال 2 (main تستدعي `yylex()` مرة واحدة)، الدخل `x 5 +`:',['invalid character x','invalid character x ثم = 5','لا شيء','invalid character x ثم ADD'],0,'x تطبع، المسافة تُتجاهل، 5 تعمل return NUMBER فينتهي البرنامج.'],
+ ['loop','`*yytext`:',['أول محرف من النص المطابق','طول النص المطابق','عنوان yytext','آخر محرف'],0,'char.'],
+ ['loop','`atoi(yytext)` مع yytext = "42":',['42 كعدد int','"42" كنص','52 (كود ASCII للمحرف 4)','2'],0,'تحول نص الأرقام إلى int.'],
+ ['loop','متى ترجع `yylex()` القيمة 0؟',['عند نهاية ملف الإدخال EOF','عند كل سطر جديد','عند كل رقم','عند خطأ'],0,'فتخرج الحلقة while.'],
+ ['loop','برنامج الحلقة، الدخل `12+5` ثم Enter. الخرج:',[' = 12 ثم = 5','12 + 5','= 17','NUMBER ADD NUMBER EOL'],0,'نطبع فقط عندما tok == NUMBER.'],
+ ['loop','في لقطة second2.l طُبع 264 بعد كل سطر. هذه قيمة:',['EOL في enum يبدأ من 258','ADD','عدد المحارف','كود ASCII لـ Enter'],0,'258 NUMBER، ... 264 EOL.'],
+ ['format','قسم إجباري في ملف flex:',['القواعد Rules','الدوال الفرعية للمستخدم','التعريفات','التصريحات %{ %}'],0,'الدوال الفرعية اختيارية.'],
+ ['format','يطابق lex دائماً:',['أطول رمز ممكن من حيث عدد المحارف','أقصر رمز','أول قاعدة تطابق مهما كان الطول','آخر قاعدة'],0,'ثم عند التعادل: المعرّف أولاً.'],
+ ['format','قاعدة كتبناها بعد مسافة من بداية السطر بين %%:',['خطأ: الفراغ يُفهم على أنه محرف','تعمل عادي','تعمل بأولوية أعلى','تصبح تعليق'],0,'نكتب من أقصى اليسار.'],
+ ['sections','`#include <stdio.h&gt;` مكانها:',['قسم التصريحات بين %{ و %}','قسم القواعد','قسم التعريفات خارج %{ %}','بعد %% الثانية فقط'],0,'كود C.'],
+ ['sections','`DIGIT [0-9]` مكانها:',['قسم التعريفات','قسم القواعد','داخل %{ %}','داخل main'],0,'ثم نستخدمها {DIGIT}+ في القواعد.'],
+ ['sections','`yywrap()`:',['تُستدعى بواسطة yylex() عند نهاية الإدخال لتقرر هل انتهت القراءة','تبدأ المحلل','تحول نص إلى رقم','تطبع النتائج'],0,'return 1 = انتهت القراءة.'],
+ ['sections','من يولد `yylex()`؟',['Flex تلقائياً من القواعد','المبرمج يكتبها بيده','gcc','bison'],0,'ويعيد توليدها كل تشغيل.'],
+ ['sections','`{OPR} { return *yytext; }` مع الدخل `+` ترجع:',['43 (كود ASCII لـ +)','1','"+"','0'],0,'*yytext محرف، ويرجع كعدد.'],
+ ['third','مثال 3 مع الدخل `ab 12` ثم Enter:',['Lines 1، Words 1، Chars 6','Lines 1، Words 2، Chars 6','Lines 1، Words 1، Chars 5','Lines 0، Words 1، Chars 6'],0,'ab كلمة (2)، مسافة (1)، 1 و 2 محرفان (2)، Enter (1) = 6. الأرقام ليست كلمات.'],
+ ['third','في مثال 3، عند `\\n`:',['يزيد lines و chars','يزيد lines فقط','يزيد words','لا شيء'],0,'Enter سطر جديد ومحرف أيضاً.'],
+ ['third','`chars += strlen(yytext);` في قاعدة الكلمات:',['يزيد المحارف بطول الكلمة','يزيد المحارف بواحد','يحسب الكلمات','يطبع الطول'],0,'strlen ترجع طول السلسلة.'],
+ ['third','عند ربط flex مع Bison، أين نضع `main()`؟',['في ملف التحليل القواعدي فقط','في ملف l فقط','في الاثنين','لا نحتاجها'],0,'لا يجوز أكثر من main.'],
+ ['drill','الأسئلة بالفحص العملي تكون من نوع:',['إكمال كود ناقص أو كتابة الخرج لدخل محدد','كتابة كود كامل من الصفر','تنصيب البرنامج','رسم DFA'],0,'كما بملاحظة الملف.'],
+ ['drill','مثال 1، الدخل `7 / x` ثم Enter:',['NUMBER 7، DIVIDE، Mystery character x، NEWLINE','NUMBER 7، Mystery character /، x، NEWLINE','NUMBER 7 / x','7 DIVIDE x'],0,'المسافات تُتجاهل.']],
+cards:[
+ ['flex first.l','ينتج lex.yy.c'],['gcc lex.yy.c','ينتج a.exe'],['a < input','يشغل المحلل على ملف الدخل'],
+ ['أقسام ملف flex','%{ تصريحات %}، تعريفات، %% قواعد %%، دوال المستخدم'],['القسم الإجباري','القواعد. الدوال الفرعية اختيارية'],
+ ['yytext','النص المطابق حالياً (سلسلة)'],['*yytext','أول محرف من النص المطابق'],['yylval','نخزن فيه قيمة الرمز: yylval = atoi(yytext)'],['atoi','تحول نص أرقام إلى int'],
+ ['yylex()','يولدها flex، تبدأ المحلل، ترجع 0 عند EOF'],['yywrap()','تُستدعى عند نهاية الإدخال، return 1 = انتهى'],['yypos','int يعرّفه المبرمج لتتبع موضع الرمز'],
+ ['مهام yylex','Reading، Partitioning، matching'],['النقطة أولاً','تحذير rule cannot be matched'],['{ } فارغة','تجاهل'],['return في action','ينهي استدعاء yylex الحالي'],
+ ['enum NUMBER=1','ADD=2، SUB=3، MUL=4، DIV=5، ABS=6، EOL=7'],['مثال 3 (Nadia...)','Lines 6، Words 6، Chars 40'],['strlen(yytext)','طول النص المطابق'],['main مع Bison','واحدة فقط، في ملف القواعدي']]};
+</script>
+
+<script widgets>
+LexLab($('#lx1'),{progs:['first'],note:'جرّب الدخل من الملف أولاً، ثم اكتب دخلك. السطر المضيء بالكود هو القاعدة الفائزة.'});
+LexLab($('#lx2'),{progs:['dotfirst','first']});
+Order($('#ord'),{items:['اكتب الكود بالمفكرة واحفظه first.l','flex first.l','gcc lex.yy.c','a &lt; testInput'],ask:'اضغط الخطوات بالترتيب.'});
+LexLab($('#lx3'),{progs:['second'],note:'main هنا تستدعي yylex() مرة واحدة. راقب ما يحصل بعد أول return.'});
+LexLab($('#lx4'),{progs:['loop','tokens']});
+LexLab($('#lx5'),{progs:['defs']});
+LexLab($('#lx6'),{progs:['third']});
+OutDrill($('#dr'),['first','ex1','ex2','loop','tokens','third','second','dotfirst','defs']);
+const SEC=[['#include &lt;stdio.h&gt;','التصريحات %{ %}','كود C.'],['int words = 0;','التصريحات %{ %}','متغيرات C.'],['enum yytokentype {...};','التصريحات %{ %}','نمط تعدادي بلغة C.'],['DIGIT [0-9]','التعريفات','اسم لتعبير منتظم.'],['LETTER [a-zA-Z]','التعريفات','اسم لتعبير منتظم.'],['[0-9]+ { return NUMBER; }','القواعد','pattern ثم action.'],['{DIGIT}+ { ... }','القواعد','نستخدم الاسم بين { }.'],['. { chars++; }','القواعد','قاعدة النقطة آخر شيء.'],['int main() { yylex(); }','دوال المستخدم','بعد %% الثانية.'],['int yywrap() { return 1; }','دوال المستخدم','بعد %% الثانية.']];
+miniGame($('#g'),$('#gS'),SEC.map(([a,b,c])=>[`<span dir="ltr" class="mono">${a}</span>`,b,c]),a=>shuffle(['التصريحات %{ %}','التعريفات','القواعد','دوال المستخدم']));
+</script>

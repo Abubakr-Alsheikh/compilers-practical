@@ -1,0 +1,190 @@
+<script type="application/json" meta>
+{"out":"practical/1-intro.html","lecture":"cc-p1","group":"المحاضرات العملية","title":"عملي 1: المترجم ومراحله","short":"المترجم ومراحله",
+"desc":"المترجم والمفسر، Front End و Back End، المحلل المفرداتي و Tokens، جدول الرموز، المحلل القواعدي.",
+"h1":"من الكود المصدري إلى لغة الآلة",
+"lead":"هذه المحاضرة نظرية. أهم ما فيها للامتحان: <b>المحلل المفرداتي</b> (ماذا يعمل، ما هو الـ Token وأنواعه) والفرق بينه وبين <b>المحلل القواعدي</b>.",
+"howto":["اقرأ الأقسام 01 إلى 03 بسرعة: صورة المترجم الكبيرة.","ركّز على القسمين 05 و 06: المحلل المفرداتي وأنواع Tokens. العب لعبة التصنيف حتى 10 من 10.","احفظ جدول الفرق بين المفرداتي والقواعدي في القسم 08.","أنهِ بالمثال <span class=\"en mono\">cur_time</span> و <span class=\"en mono\">if (x = 5</span>."],
+"pic":"<svg viewBox='0 0 150 84' aria-hidden='true'><rect x='6' y='30' width='34' height='24' rx='5' class='o'/><rect x='58' y='30' width='34' height='24' rx='5' class='p'/><rect x='110' y='30' width='34' height='24' rx='5' class='o'/><path d='M40 42H58M92 42H110' class='p'/></svg>"}
+</script>
+
+<section id="what" title="ما هو المترجم، وما الفرق عن المفسر" group="الصورة الكبيرة">
+  <p class="prose"><b>المترجم <span class="en">(Compiler)</span></b>: أداة تحوّل برنامجاً مكتوباً بلغة عالية المستوى، يفهمها الإنسان، إلى لغة الآلة (أصفار وواحدات).</p>
+  <p class="prose">بشكل أعم: المترجم يحوّل الكود إلى <b>لغة الهدف</b>. إذا كان الهدف برمجة، يحوّله للغة الآلة. إذا كان الهدف آلة في معمل أو آلة طبية، يحوّله للغة تلك الآلة.</p>
+  <div class="tw"><table><thead><tr><th></th><th>المترجم <span class="en">Compiler</span></th><th>المفسّر <span class="en">Interpreter</span></th></tr></thead><tbody>
+   <tr><td>المشترك</td><td colspan="2">كلاهما طريقة لتنفيذ برنامج مكتوب بلغة عالية المستوى</td></tr>
+   <tr><td>كيف يعمل</td><td data-answer>يحوّل الكود <b>كاملاً</b> للغة الآلة قبل التشغيل</td><td data-answer>يقرأ وينفّذ <b>تعليمة تعليمة</b></td></tr>
+   <tr><td>الأخطاء</td><td data-answer>يعطي <b>مجموعة الأخطاء</b> كلها</td><td data-answer>يتوقف عند <b>أول خطأ</b> ولا يكمل إلا بعد إصلاحه</td></tr></tbody></table></div>
+  <div class="co memo"><span class="t">للحفظ</span>المترجم يقرأ الكتاب كله ثم يعطيك قائمة الأخطاء. المفسر يقرأ سطراً سطراً ويوقف عند أول غلطة.</div>
+</section>
+
+<section id="human" title="كيف نبني مترجماً: نقلد الإنسان" group="الصورة الكبيرة">
+  <p class="prose">الإنسان يفهم نصاً بخطوتين:</p>
+  <ol class="prose"><li><b>المفردات</b> («الأبجدية»): يميّز كلمات اللغة من الكلمات الدخيلة.</li><li><b>القواعد</b>: يعرف هل النص مكتوب بقواعد صحيحة أم لا.</li></ol>
+  <p class="prose">نسقط هذا على الآلة: المترجم <b>مجموعة مراحل</b>، ولكل مرحلة مدخلات ومخرجات. دخل المترجم كله هو الكود المصدري <span class="en">(source code)</span>، وخرجه هو كود الهدف الذي صُمم المترجم من أجله.</p>
+  <div class="co note"><span class="t">الربط</span>خطوة المفردات عند الإنسان = <b>المحلل المفرداتي</b>. خطوة القواعد = <b>المحلل القواعدي</b>.</div>
+</section>
+
+<section id="ends" title="Front End و Back End والكود الوسيط" group="الصورة الكبيرة">
+  <p class="prose">مراحل بناء المترجم تنقسم إلى قسمين. اضغط على أي مربع:</p>
+  <div class="pipe" id="pipe"></div><div class="co note pipe-info" id="pipeInfo">اضغط مربعاً لترى دخله وخرجه.</div>
+  <div class="tw"><table><thead><tr><th></th><th class="en">Front End</th><th class="en">Back End</th></tr></thead><tbody>
+   <tr><td>موقعه</td><td data-answer>الجزء الأول من المترجم</td><td data-answer>الجزء الخلفي والأخير، يأتي مباشرة بعد الكود الوسيط</td></tr>
+   <tr><td>مدخلاته</td><td data-answer><span class="en">Source Language</span>: الكود الذي كتبه المبرمج</td><td data-answer><span class="en">Intermediate Code</span></td></tr>
+   <tr><td>مخرجاته</td><td data-answer><span class="en">Intermediate Code</span></td><td data-answer><span class="en">Target Language</span>: لغة الآلة أو الكود التنفيذي النهائي</td></tr>
+   <tr><td>وظيفته</td><td data-answer>يحلل الكود المصدري ويجهزه قبل إرساله للـ Back End</td><td data-answer>يولّد كود الهدف</td></tr></tbody></table></div>
+  <p class="prose"><b class="en">Intermediate Code (IR: Intermediate Representation)</b>: كود وسيط بين الـ Front End والـ Back End. وجوده شائع جداً وضروري في معظم لغات البرمجة الحديثة. هو <b>خرج</b> الـ Front End و<b>دخل</b> الـ Back End.</p>
+</section>
+
+<section id="phases" title="مكونات كل قسم" group="الصورة الكبيرة">
+  <div class="cards"><div class="card"><h4 class="en">Front End</h4><ol><li><span class="en">Lexical Analyzer</span>: محلل مفرداتي</li><li><span class="en">Syntax Analyzer</span>: محلل قواعدي</li><li><span class="en">Semantic Analyzer</span>: محلل دلالي</li><li><span class="en">Intermediate Code Generator</span>: مولد الكود الوسيط</li></ol></div>
+   <div class="card"><h4 class="en">Back End</h4><ol><li><span class="en">Code Optimizer</span>: محسّن الكود. يتخلص من الحركات الإضافية أو الزائدة (متحولات إضافية).</li><li><span class="en">Target Code Generator</span>: مولد الكود النهائي (الهدف). يولد الكود النهائي: أصفار وواحدات.</li></ol></div></div>
+  <div class="co memo"><span class="t">للحفظ بالترتيب</span><span class="en">L S S I | O T</span>: <b>L</b>exical، <b>S</b>yntax، <b>S</b>emantic، <b>I</b>ntermediate، ثم <b>O</b>ptimizer و <b>T</b>arget.</div>
+  <h3>رتّب المراحل الست</h3><div class="lab" id="ord"></div>
+</section>
+
+<section id="lexer" title="المحلل المفرداتي Lexical Analyzer" group="المحلل المفرداتي">
+  <p class="lead">أول مرحلة في المترجم، وهو موضوع المادة العملية كلها.</p>
+  <div class="tw"><table><thead><tr><th>السؤال</th><th>الجواب</th></tr></thead><tbody>
+   <tr><td>أسماؤه الأخرى</td><td data-answer><span class="en">Scanner</span>، <span class="en">Linear analysis</span>، <span class="en">Lex</span></td></tr>
+   <tr><td>كيف يقرأ؟</td><td data-answer>يمسح سلسلة المحارف في البرنامج المصدري <b>محرفاً محرفاً من اليسار إلى اليمين</b> دائماً</td></tr>
+   <tr><td>ماذا يتجاهل؟</td><td data-answer>المسافات <span class="en">Spaces</span> والتعليقات <span class="en">Comments</span></td></tr>
+   <tr><td>اللغة غير حساسة لحالة الأحرف <span class="en">(Case insensitive)</span>؟</td><td data-answer>يوحّد حالة كل المحارف (كلها <span class="en">Uppercase</span> أو <span class="en">Lowercase</span>)، <b>ما عدا الثوابت النصية</b> <span class="en">String constants</span></td></tr>
+   <tr><td>هل هو معقد؟</td><td data-answer>لا، ليس معقداً كالمحلل القواعدي أو الدلالي</td></tr>
+   <tr><td>ماذا يحدد؟</td><td data-answer>المفردات المقبولة وغير المقبولة، حسب قواعد نعرّفها له مسبقاً</td></tr>
+   <tr><td>خرجه؟</td><td data-answer><span class="en">Tokens</span>، وهي تدخل إلى المحلل القواعدي</td></tr></tbody></table></div>
+  <p class="prose">يفكك المحلل المفرداتي الكود المصدر إلى وحدات قواعدية (مفردات، <span class="en">Lexemes</span>) اسمها <span class="en">Tokens</span>. لذلك نقول: «عملية المسح الخطي تعطينا ما يسمى بالـ Tokens».</p>
+  <div class="co exam"><span class="t">تعريف Token</span>سلسلة أو مجموعة من المحارف، لها معنى محدد ولها تصنيف معين ضمن قواعد اللغة.</div>
+  <div class="co note"><span class="t">مثال</span>المفردة المقبولة رمز أو كلمة لها وظيفة ضمن اللغة. إشارة الاستفهام <span class="en mono">?</span> لها وظيفة في لغة ما، ولغات أخرى لا معنى لها فيها (ليست ضمن مفردات اللغة).</div>
+</section>
+
+<section id="types" title="أنواع Tokens" group="المحلل المفرداتي">
+  <div class="tw"><table><thead><tr><th>#</th><th>النوع</th><th>أمثلة</th></tr></thead><tbody>
+   <tr><td>1</td><td><span class="en">ID (Identifiers)</span>: المعرّفات</td><td data-answer>أسماء المتحولات والإجرائيات</td></tr>
+   <tr><td>2</td><td><span class="en">Keywords</span>: كلمات مفتاحية</td><td data-answer><span class="en mono">if, while</span></td></tr>
+   <tr><td>3</td><td><span class="en">Num (Numeric Constants)</span>: ثوابت عددية</td><td data-answer><span class="en mono">60, 0, 082</span></td></tr>
+   <tr><td>4</td><td><span class="en">Operators</span>: معاملات</td><td data-answer><span class="en mono">+ - / ...</span></td></tr>
+   <tr><td>5</td><td><span class="en">String Constants</span>: ثوابت نصية</td><td data-answer><span class="en mono">"hello"</span></td></tr></tbody></table></div>
+  <div class="cards"><div class="card"><h4>رمز غير معروف</h4>رمز أو مفردة <b>ليست</b> في مفردات اللغة (لم نعرّفها مسبقاً): المحلل المفرداتي يعطي أن هذا الرمز «غير معرّف».</div>
+   <div class="card"><h4 class="en">Non-tokens</h4>التعليقات، المسافات، الأسطر الجديدة، <span class="en">tabs</span>... هذه لا تدخل المحلل القواعدي.</div></div>
+  <div class="co note"><span class="t">ملاحظة</span>الـ token يتحدد حسب القواعد التي وضعناها في اللغة، فهو <b>غير ثابت في كل اللغات</b>. نحدده وفقاً للتعابير المنتظمة. مثلاً: token عبارة عن <b>حرفين</b> فقط، فنقرأ حرفين ونتجاهل ما بعدهما. أو token عبارة عن مزيج من الأحرف والأرقام بدون فراغ، وعند الفراغ نقطع الـ token.</div>
+  <h3>مثال من الملف</h3>
+  <div class="tw"><table class="tbl-mini"><thead><tr><th>Token Type</th><th>Example Lexemes</th></tr></thead><tbody>
+   <tr><td>ID</td><td>sum, rate, calc</td></tr><tr><td>NUM</td><td>60, 0, 082</td></tr><tr><td>REAL</td><td>66.1, .5, 10., 1e-9</td></tr><tr><td>Keyword</td><td>if, while</td></tr><tr><td>EQ</td><td>=</td></tr><tr><td>Plus</td><td>+</td></tr><tr><td>Semicolon</td><td>;</td></tr><tr><td>LParen</td><td>(</td></tr></tbody></table></div>
+  <div class="co note"><span class="t">توضيح للفهم</span>نعطي المحلل المفرداتي كل المفردات والرموز التي نريد أن يتعرف عليها. يقرأ الكود فيكون خرجه: <b>Tokens</b> تذهب للمحلل القواعدي، و<b>non tokens</b> (غير معرفة أو ليست من مفردات اللغة) لا تدخل المحلل القواعدي.</div>
+  <h3>لعبة: صنّف المفردة</h3><div class="lab"><div class="lab-h"><span class="ttl">ما نوع هذه المفردة؟</span><span class="spacer"></span><b id="gS"></b></div><div id="g"></div></div>
+</section>
+
+<section id="symtab" title="جدول الرموز، المحلل الدلالي، مولد الكود الوسيط" group="باقي المراحل">
+  <h3 class="en">Symbol Table</h3>
+  <ul class="prose"><li>يعمل كقاعدة بيانات لعملية الترجمة: مرجع لمفردات اللغة. المحلل المفرداتي بعد أن يتعرف على المفردات يضعها في جدول الرموز.</li>
+   <li>إدارة جدول الرموز مهمة أساسية لأي مترجم.</li>
+   <li>عند إدخال قيمة متغير معرّف من قبل، لا نعيد تعريف المتغير، لأنه موجود في جدول الرموز. لذلك الجدول مهم جداً لعملية <span class="en">lexical analysis</span>: يحدد اسم المتحول أو الإجرائية فلا نحتاج إعادة التعريف.</li></ul>
+  <div class="co note"><span class="t">الأبجدية والمفردات</span><b>الأبجدية</b>: الرموز والمحارف ضمن اللغة. <b>المفردات</b>: مثل <span class="en mono">if - for - begin</span>، بغض النظر عن السياق القواعدي للغة.</div>
+  <h3>المحلل الدلالي <span class="en">Semantic Analysis</span></h3>
+  <p class="prose">يتعلق بالمعاني. مثال: جمع <span class="en mono">int</span> مع <span class="en mono">string</span>. بعض اللغات تسمح بذلك، وأخرى لا تقبله لأن النمطية غير متوافقة.</p>
+  <h3>مولد الكود الوسيط <span class="en">Intermediate Code Generator</span></h3>
+  <p class="prose">مرحلة وسيطة للوصول إلى لغة الآلة. بعض اللغات تولد لغة اسمبلي ثم تنتقل للغة الآلة. لغات مثل <b>Java</b> تولد ملف امتداده <span class="en mono">class</span> للانتقال إلى لغة الآلة.</p>
+</section>
+
+<section id="syntax" title="المحلل القواعدي والفرق عن المفرداتي" group="المحلل القواعدي">
+  <ul class="prose"><li>يسمى أيضاً <b>التحليل الهرمي</b>: يجمّع الـ Tokens بشكل هرمي في عبارات قواعدية تسمى <span class="en">Parse tree</span>.</li>
+   <li>يحدد البنية القواعدية للبرنامج وللعبارات الفردية.</li><li>يكتشف الأخطاء في العبارات التي تخالف القواعد النحوية.</li>
+   <li>القواعد هي قواعد اللغة المفروضة للمستخدم، وأي خلل بالقواعد وعدم تحقق الشروط يعطي <span class="en">Error</span>.</li>
+   <li>سمي هرمياً لأن نتيجته <b>شجرة</b> هرمية تمثل تركيب التعليمات، والتنفيذ يتم اعتماداً على هذه الشجرة.</li></ul>
+  <div class="co exam"><span class="t">الأخطاء القواعدية</span>الأخطاء التي تمنع ترجمة الملف المصدر.</div>
+  <div class="tw"><table><thead><tr><th></th><th>المفرداتي <span class="en">Lexical</span></th><th>القواعدي <span class="en">Syntax</span></th></tr></thead><tbody>
+   <tr><td>وظيفته</td><td data-answer>تحويل النص إلى رموز tokens، حذف الفراغات والتعليقات، إدارة جدول الرموز، اكتشاف الأخطاء المفرداتية</td><td data-answer>اكتشاف الأخطاء القواعدية، التحقق من صحة القواعد، بناء الشجرة الهرمية (يناقش الكود قواعدياً: تعليمة تستدعي تعليمة أخرى)</td></tr>
+   <tr><td>بنيته</td><td data-answer><b>ليست تعاودية</b>، تكتب بتعابير منتظمة</td><td data-answer><b>تعاودية</b></td></tr>
+   <tr><td>التراكيب</td><td data-answer><span class="en">Lexical Constructs not recursive</span>: نتعرف على tokens بمسح خطي بسيط، ونصيغها بالتعابير المنتظمة</td><td data-answer><span class="en">Syntactic constructs often recursive</span>: نصيغها بقواعد خارج السياق <span class="en">CFG</span>، والمسح الخطي ليس قوياً بما يكفي لتحليل العبارات</td></tr></tbody></table></div>
+  <p class="prose"><b class="en">CFG</b>: يستخدم لنمذجة القواعد خارج السياق (Context Free Grammar).</p>
+  <div class="co note"><span class="t">تذكرة</span>اللغات خارج السياق معقدة: تتطلب أن نبني لها شجرة حتى نحللها. المحلل القواعدي نعطيه القواعد (التي حددناها)، فيستقبل الكود، يبني الشجرة على أساس هذه القواعد.</div>
+  <div class="co memo"><span class="t">للحفظ</span>مفرداتي = خطي + تعابير منتظمة + غير تعاودي. قواعدي = هرمي (شجرة) + CFG + تعاودي.</div>
+</section>
+
+<section id="example" title="مثالان كاملان: cur_time و if (x = 5" group="المحلل القواعدي">
+  <pre class="code">cur_time = start_time + cycle * 60</pre>
+  <div class="flow"><span class="bx">Source Code</span><span class="ar">→</span><span class="bx t">Lexical Analysis</span><span class="ar">→</span><span class="bx">ID(1) ASSIGN ID(2) ADD ID(3) MULT INT(60)</span><span class="ar">→</span><span class="bx t">Syntax Analysis</span><span class="ar">→</span><span class="bx">Parse tree</span></div>
+  <div class="tw"><table><thead><tr><th>الخطوة</th><th>ماذا يحصل</th></tr></thead><tbody>
+   <tr><td>المصدر</td><td>السطر يدخل للمحلل المفرداتي</td></tr>
+   <tr><td>المفرداتي</td><td data-answer>خرجه tokens: <span class="en mono">ID(1) ASSIGN ID(2) ADD ID(3) MULT INT(60)</span>. يعني تعرّف على كل المدخلات</td></tr>
+   <tr><td>القواعدي</td><td data-answer>يحللها بشكل هرمي ويبني لها شجرة</td></tr></tbody></table></div>
+  <pre class="code">        ASSIGN
+       /      \
+    ID(1)     ADD
+             /    \
+          ID(2)   MULT
+                 /    \
+              ID(3)  INT(60)</pre>
+  <div class="co memo"><span class="t">لاحظ</span><span class="en mono">assign</span> دخلت أولاً للشجرة لكنها تنفذ <b>آخراً</b>. التنفيذ من الأسفل إلى الأعلى، والكتابة من الأعلى إلى الأسفل. الشجرة تعبر عن الأولويات (الضرب قبل الجمع).</div>
+  <h3 class="en">if (x = 5</h3>
+  <div class="tw"><table><thead><tr><th>المحلل</th><th>ماذا يقول؟</th></tr></thead><tbody>
+   <tr><td>المفرداتي</td><td data-answer><span class="en mono">if → keyword</span>، <span class="en mono">( →</span> قوس مفتوح، <span class="en mono">x → id</span>، <span class="en mono">= → operation</span>، <span class="en mono">5 → num</span>. <b>لا ينتظر قوساً مغلقاً</b>: مهمته ليست اكتشاف هذا الخطأ</td></tr>
+   <tr><td>القواعدي</td><td data-answer><span class="en mono">if</span> يجب أن تتبع بقوس مفتوح وقوس مغلق. لم يرَ القوس المغلق فالعملية غير صحيحة، لأنه يحل القواعد كبلوك</td></tr></tbody></table></div>
+  <div class="co exam"><span class="t">الخلاصة</span>القوس الناقص <b>خطأ قواعدي</b>، لا يكتشفه المحلل المفرداتي. المحلل القواعدي يتعامل مع مجموعات التعليمات (البلوكات) كأمور تستوجب صيغة معينة (بداية ونهاية).</div>
+</section>
+
+<script data>
+const DATA={
+why:[
+ ['قارن بين المترجم والمفسر.','كلاهما ينفذ برنامجاً بلغة عالية المستوى. المترجم يحول الكود كاملاً للغة الآلة قبل التشغيل ويعطي مجموعة الأخطاء. المفسر يقرأ وينفذ تعليمة تعليمة، ويتوقف عند أول خطأ ولا يكمل إلا بعد إصلاحه.'],
+ ['ما دخل وخرج كل من Front End و Back End؟','Front End: دخله Source Language وخرجه Intermediate Code. Back End: دخله Intermediate Code وخرجه Target Language (لغة الآلة).'],
+ ['عدد مهام المحلل المفرداتي.','يمسح المحارف من اليسار لليمين، يتجاهل المسافات والتعليقات، يوحد حالة الأحرف إذا كانت اللغة غير حساسة لها (ما عدا الثوابت النصية)، يحدد المفردات المقبولة وغير المقبولة، يدير جدول الرموز، وخرجه Tokens تدخل المحلل القواعدي.'],
+ ['علّل: البنية المفرداتية غير تعاودية والقواعدية تعاودية.','التراكيب المفرداتية نتعرف عليها بمسح خطي بسيط ونصيغها بالتعابير المنتظمة. التراكيب القواعدية نصيغها بقواعد CFG، والمسح الخطي ليس قوياً بما يكفي لتحليلها، فنبني شجرة.'],
+ ['لماذا يسمى المحلل القواعدي بالهرمي؟','لأن نتيجته شجرة هرمية (Parse tree) تمثل تركيب التعليمات، والتنفيذ يتم اعتماداً على هذه الشجرة.'],
+ ['في if (x = 5 من يكتشف الخطأ؟','المحلل القواعدي. المفرداتي يعطي tokens فقط (keyword، قوس، id، operation، num) ولا ينتظر قوساً مغلقاً.']],
+quiz:[
+ ['what','المفسّر `Interpreter` عندما يواجه خطأ:',['يتوقف عنده ولا يكمل إلا بعد إصلاحه','يكمل ويعطي كل الأخطاء بالنهاية','يحول الكود كاملاً ثم يعطي الأخطاء','يتجاهل الخطأ وينفذ الباقي'],0,'المفسر ينفذ تعليمة تعليمة. المترجم هو الذي يعطي مجموعة الأخطاء.'],
+ ['what','المترجم يحول البرنامج:',['كاملاً إلى لغة الهدف قبل تشغيله','تعليمة تعليمة أثناء التشغيل','إلى لغة عالية المستوى','إلى Tokens فقط'],0,'يحول الكود بالكامل قبل التشغيل.'],
+ ['what','إذا كان هدف المترجم آلة طبية، فإنه يحول الكود إلى:',['لغة تلك الآلة','لغة C دائماً','Intermediate Code فقط','لغة اسمبلي حصراً'],0,'المترجم يحول الكود إلى لغة الهدف الذي صمم من أجله.'],
+ ['human','الخطوة الأولى في المنطق البشري لفهم نص تقابل في المترجم:',['المحلل المفرداتي','المحلل القواعدي','محسن الكود','مولد الكود النهائي'],0,'المفردات أولاً (مفرداتي)، ثم القواعد (قواعدي).'],
+ ['human','المترجم من ناحية البناء هو:',['مجموعة مراحل، لكل مرحلة مدخلات ومخرجات','مرحلة واحدة تحول المصدر للهدف','جدول رموز فقط','مجموعة تعابير منتظمة'],0,'كل مرحلة لها دخل وخرج، ودخل المترجم الكلي هو source code.'],
+ ['ends','خرج الـ `Front End` هو:',['Intermediate Code','Target Language','Source Language','Tokens'],0,'خرج Front End هو الكود الوسيط، وهو نفسه دخل Back End.'],
+ ['ends','دخل الـ `Back End` هو:',['Intermediate Code','Source Language','Parse tree','Tokens'],0,'يأتي مباشرة بعد مرحلة الكود الوسيط.'],
+ ['ends','`IR` اختصار لـ:',['Intermediate Representation','Internal Register','Input Reader','Interpreter Routine'],0,'Intermediate Representation: لغة وسيطة شائعة جداً وضرورية في معظم اللغات الحديثة.'],
+ ['phases','أي مرحلة ليست من الـ `Front End`؟',['Code Optimizer','Lexical Analyzer','Semantic Analyzer','Intermediate Code Generator'],0,'Code Optimizer و Target Code Generator من الـ Back End.'],
+ ['phases','وظيفة `Code Optimizer`:',['التخلص من الحركات الإضافية أو الزائدة','توليد الأصفار والواحدات','بناء الشجرة الهرمية','تقسيم الكود إلى Tokens'],0,'محسن الكود يحذف الزوائد مثل المتحولات الإضافية.'],
+ ['phases','ترتيب مراحل Front End:',['Lexical، Syntax، Semantic، Intermediate Code Generator','Syntax، Lexical، Semantic، Intermediate','Lexical، Semantic، Syntax، Optimizer','Semantic، Syntax، Lexical، Target'],0,'L S S I: مفرداتي، قواعدي، دلالي، مولد الكود الوسيط.'],
+ ['lexer','أي اسم ليس من أسماء المحلل المفرداتي؟',['Parser','Scanner','Lex','Linear analysis'],0,'Parser هو المحلل القواعدي.'],
+ ['lexer','المحلل المفرداتي يمسح الكود:',['محرفاً محرفاً من اليسار إلى اليمين','كلمة كلمة من اليمين لليسار','سطراً سطراً من الأسفل للأعلى','كبلوكات كاملة'],0,'من اليسار إلى اليمين دائماً.'],
+ ['lexer','لغة غير حساسة لحالة الأحرف: المحلل المفرداتي يوحد حالة المحارف ما عدا:',['الثوابت النصية String constants','المعرفات','الكلمات المفتاحية','المعاملات'],0,'الثوابت النصية تبقى كما هي.'],
+ ['lexer','الـ Token هو:',['سلسلة محارف لها معنى محدد وتصنيف معين ضمن قواعد اللغة','شجرة هرمية للتعليمات','خطأ قواعدي','ملف بامتداد l.'],0,'هذا تعريف الملف حرفياً.'],
+ ['types','`while` من نوع:',['Keyword','ID','Operator','String Constant'],0,'كلمة محجوزة.'],
+ ['types','التعليقات والمسافات والأسطر الجديدة:',['Non-tokens','Keywords','Identifiers','Numeric Constants'],0,'non tokens لا تدخل المحلل القواعدي.'],
+ ['types','الـ token:',['يتحدد حسب قواعد اللغة (التعابير المنتظمة)، فهو غير ثابت في كل اللغات','ثابت في كل لغات البرمجة','دائماً كلمة من حرفين','يحدده المحلل القواعدي'],0,'نحدده وفقاً للتعابير المنتظمة التي نضعها.'],
+ ['types','`1e-9` في جدول الملف من نوع:',['REAL','NUM','ID','EQ'],0,'REAL: 66.1، .5، 10.، 1e-9.'],
+ ['types','رمز لم نعرّفه ضمن مفردات اللغة، المحلل المفرداتي:',['يعطي أنه غير معرّف ولا يرسله للمحلل القواعدي','يرسله كـ ID','يتوقف عن الترجمة فوراً','يحوله إلى keyword'],0,'ما لا يتعرف عليه لا يدخل المحلل القواعدي.'],
+ ['symtab','المحلل المفرداتي بعد التعرف على المفردات يضعها في:',['Symbol Table','Parse tree','Intermediate Code','Target Code'],0,'جدول الرموز مرجع لمفردات اللغة.'],
+ ['symtab','جمع `int` مع `string` يناقشه:',['المحلل الدلالي','المحلل المفرداتي','محسن الكود','مولد الكود النهائي'],0,'الدلالي يتعلق بالمعاني وتوافق الأنماط.'],
+ ['symtab','لماذا لا نعيد تعريف متغير معرّف سابقاً عند إدخال قيمته؟',['لأنه موجود في جدول الرموز','لأن المحلل القواعدي يحذفه','لأن المفسر يحفظه','لأن الكود الوسيط يتجاهله'],0,'جدول الرموز يحدد اسم المتحول أو الإجرائية.'],
+ ['symtab','Java تولد كوداً وسيطاً على شكل ملف امتداده:',['class','exe','l','c'],0,'مثال الملف على Intermediate Code Generator.'],
+ ['syntax','المحلل القواعدي يجمّع الـ Tokens في:',['Parse tree','Symbol table','Regular expression','lex.yy.c'],0,'تحليل هرمي ينتج شجرة.'],
+ ['syntax','التراكيب المفرداتية:',['غير تعاودية، تصاغ بالتعابير المنتظمة','تعاودية، تصاغ بـ CFG','تعاودية، تصاغ بالتعابير المنتظمة','غير تعاودية، تصاغ بـ CFG'],0,'المفرداتي: مسح خطي بسيط. القواعدي: CFG وتعاودي.'],
+ ['syntax','الأخطاء القواعدية هي:',['الأخطاء التي تمنع ترجمة الملف المصدر','المفردات غير المعروفة فقط','أخطاء توافق الأنماط','الحركات الزائدة'],0,'تعريف الملف.'],
+ ['syntax','`CFG` يستخدم لـ:',['نمذجة القواعد خارج السياق','تعريف tokens','تحسين الكود','توليد lex.yy.c'],0,'Context Free Grammar.'],
+ ['example','خرج المحلل المفرداتي لـ `cur_time = start_time + cycle * 60`:',['ID(1) ASSIGN ID(2) ADD ID(3) MULT INT(60)','ASSIGN ID(1) ADD ID(2) MULT ID(3) INT(60)','ID ID ID ID INT','Parse tree فيها ASSIGN بالأعلى'],0,'بنفس ترتيب ظهورها بالسطر. الشجرة هي خرج القواعدي.'],
+ ['example','في شجرة المثال، العقدة `ASSIGN`:',['دخلت أولاً لكنها تنفذ آخراً','تنفذ أولاً','لا تظهر بالشجرة','تحت MULT'],0,'التنفيذ من الأسفل للأعلى.'],
+ ['example','في `if (x = 5` المحلل المفرداتي:',['لا يكتشف القوس الناقص، يعطي tokens فقط','يعطي خطأ: قوس مغلق ناقص','يعتبر x keyword','يتوقف عند ='],0,'اكتشاف القوس الناقص مهمة القواعدي.']],
+cards:[
+ ['Compiler و Interpreter','المترجم: يحول كاملاً، يعطي كل الأخطاء. المفسر: تعليمة تعليمة، يقف عند أول خطأ'],
+ ['مكونات Front End','Lexical، Syntax، Semantic، Intermediate Code Generator'],
+ ['مكونات Back End','Code Optimizer، Target Code Generator'],
+ ['Intermediate Code','خرج Front End ودخل Back End (IR)'],
+ ['أسماء المحلل المفرداتي','Scanner، Lex، Linear analysis'],
+ ['Token','سلسلة محارف لها معنى محدد وتصنيف معين ضمن قواعد اللغة'],
+ ['أنواع Tokens الخمسة','ID، Keywords، Num، Operators، String Constants'],
+ ['Non-tokens','تعليقات، مسافات، أسطر جديدة، tabs'],
+ ['Symbol Table','قاعدة بيانات للترجمة، مرجع لمفردات اللغة'],
+ ['Semantic Analysis','المعاني، مثل جمع int مع string'],
+ ['المحلل القواعدي','تحليل هرمي، Parse tree، يكتشف الأخطاء القواعدية'],
+ ['مفرداتي مقابل قواعدي','مفرداتي: خطي، تعابير منتظمة، غير تعاودي. قواعدي: شجرة، CFG، تعاودي'],
+ ['if (x = 5','المفرداتي لا يكتشف القوس الناقص، القواعدي يكتشفه']]};
+</script>
+
+<script widgets>
+const ST=[['Source Language','الكود الذي كتبه المبرمج. هو دخل Front End.',1],['Front End','Lexical، Syntax، Semantic، Intermediate Code Generator. يحلل الكود المصدري ويجهزه.',0],['Intermediate Code','خرج Front End ودخل Back End (IR).',1],['Back End','Code Optimizer ثم Target Code Generator.',0],['Target Language','لغة الآلة: أصفار وواحدات.',1]];
+$('#pipe').innerHTML=ST.map((s,i)=>`${i?'<span class="ar">⇩</span>':''}<button class="st ${s[2]?'fill':''}" data-i="${i}">${s[0]}</button>`).join('');
+$$('#pipe .st').forEach(b=>b.onclick=()=>{const s=ST[+b.dataset.i];$('#pipeInfo').innerHTML=`<b class="en">${s[0]}</b>: ${s[1]}`});
+Order($('#ord'),{items:['Lexical Analyzer','Syntax Analyzer','Semantic Analyzer','Intermediate Code Generator','Code Optimizer','Target Code Generator'],ask:'اضغط المراحل من الأولى إلى الأخيرة.'});
+const TK=[['sum','ID'],['rate','ID'],['while','Keyword'],['if','Keyword'],['60','Num'],['082','Num'],['+','Operator'],['/','Operator'],['"hello"','String Constant'],['// note','Non-token'],['(مسافة)','Non-token'],['calc','ID'],['-','Operator'],['"a b"','String Constant'],['(سطر جديد)','Non-token']];
+miniGame($('#g'),$('#gS'),TK.map(([a,b])=>[`<span dir="ltr" class="mono">${esc(a)}</span>`,b,b==='Non-token'?'لا يدخل المحلل القواعدي.':b==='Keyword'?'كلمة محجوزة باللغة.':'']),a=>shuffle(['ID','Keyword','Num','Operator','String Constant','Non-token'].filter(x=>x!==a)).slice(0,3).concat(a).sort(()=>Math.random()-.5));
+</script>

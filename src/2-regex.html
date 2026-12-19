@@ -1,0 +1,184 @@
+<script type="application/json" meta>
+{"out":"practical/2-regex.html","lecture":"cc-p2","group":"المحاضرات العملية","title":"عملي 2: التعابير المنتظمة والغموض","short":"التعابير المنتظمة والغموض",
+"desc":"معاني الرموز في التعابير المنتظمة، بناء تعبير العدد الحقيقي، الغموض وقاعدتا الطريق الأطول والأولوية.",
+"h1":"رموز التعابير المنتظمة وقاعدتا حل الغموض",
+"lead":"ثلاثة أشياء من هذه المحاضرة تأتي بالامتحان أكيد: <b>معنى كل رمز</b>، <b>ماذا يطابق تعبير معين</b>، و<b>أي قاعدة تفوز</b> حسب الطريق الأطول والأولوية.",
+"howto":["احفظ جدول الرموز في القسم 02 بوضع «تسميع» (زر بالأعلى) حتى تكتبها كلها من ذاكرتك.","في كل قسم جرّب الأمثلة بمربع «جرّب تعبيراً منتظماً» وغيّر الكلمات.","افهم بناء تعبير العدد الحقيقي خطوة خطوة، لا تحفظه حفظاً.","في قسم المثالين: اكتب الخرج على ورقة قبل أن تضغط «شغّل للآخر»."],
+"pic":"<svg viewBox='0 0 150 84' aria-hidden='true'><text x='12' y='52' font-size='30' font-family='monospace' class='p' fill='currentColor'>[a-z]+</text></svg>"}
+</script>
+
+<section id="defs" title="الأبجدية والسلسلة" group="الأساس">
+  <div class="tw"><table><thead><tr><th>المصطلح</th><th>التعريف</th></tr></thead><tbody>
+   <tr><td>الأبجدية <span class="en">Alphabet</span></td><td data-answer>مجموعة من الرموز. مثال: رموز <span class="en">ASCII</span> أبجدية</td></tr>
+   <tr><td><span class="en">String</span></td><td data-answer>سلسلة <b>منتهية</b> من الرموز مأخوذة من الأبجدية</td></tr></tbody></table></div>
+  <div class="co note"><span class="t">إضاءة</span>في لغات البرمجة يستخدم المحلل المفرداتي التعابير المنتظمة ليحدد الكلمات المفتاحية، المتغيرات، والأرقام.</div>
+</section>
+
+<section id="sym" title="الرموز الخاصة: من . إلى |" group="معاني الرموز">
+  <p class="lead">The characters with special meaning in Regular Expression. غطِّ عمود المعنى وسمّع.</p>
+  <div class="tw"><table><thead><tr><th>الرمز</th><th>المعنى</th><th>مثال</th></tr></thead><tbody>
+   <tr><td class="mono">.</td><td data-answer>أي محرف واحد <b>ما عدا السطر الجديد</b> <span class="en mono">\n</span> (كل محارف الكيبورد ما عدا Enter)</td><td class="mono" dir="ltr">a.b ← a.b , axb</td></tr>
+   <tr><td class="mono">[ ]</td><td data-answer>أي محرف <b>واحد</b> موجود داخل الأقواس</td><td class="mono" dir="ltr">[a-d] ← a أو b أو c أو d</td></tr>
+   <tr><td class="mono">^</td><td data-answer>بداية السطر إذا جاء بأول التعبير. داخل <span class="mono">[ ]</span> بأولها: <b>نفي</b></td><td class="mono" dir="ltr">^ab , [^ce]</td></tr>
+   <tr><td class="mono">$</td><td data-answer>نهاية السطر إذا جاء بآخر التعبير (النص ينتهي بنمط محدد)</td><td class="mono" dir="ltr">ab$</td></tr>
+   <tr><td class="mono">{ }</td><td data-answer>رقم أو رقمان <span class="en">(min, max)</span>: عدد مرات تكرار النمط <b>الذي يسبقها</b></td><td class="mono" dir="ltr">A{1,3} , 0{5}</td></tr>
+   <tr><td class="mono">*</td><td data-answer><b>صفر</b> أو أكثر من تكرار التعبير السابق</td><td class="mono" dir="ltr">[ \t]*</td></tr>
+   <tr><td class="mono">+</td><td data-answer><b>مرة</b> أو أكثر من تكرار التعبير السابق</td><td class="mono" dir="ltr">[0-9]+</td></tr>
+   <tr><td class="mono">?</td><td data-answer><b>صفر أو مرة</b> واحدة من التعبير السابق (اختياري)</td><td class="mono" dir="ltr">-?[0-9]+</td></tr>
+   <tr><td class="mono">|</td><td data-answer>عامل التخيير <span class="en">(Alternation)</span>: السابق <b>أو</b> اللاحق</td><td class="mono" dir="ltr">faith|hope|charity</td></tr></tbody></table></div>
+  <div class="cards"><div class="card"><h4 class="mono">A{1,3}</h4>المحرف A من مرة إلى ثلاث مرات.</div><div class="card"><h4 class="mono">0{5}</h4>الصفر خمس مرات بالضبط.</div><div class="card"><h4 class="mono" dir="ltr">[ \t]*</h4>الفراغات و tabs الاختيارية: ولا واحد، أو أكثر.</div>
+   <div class="card"><h4 class="mono">[0-9]+</h4>سلاسل أرقام مثل 1 أو 111 أو 123456. عدد صحيح غير مؤشر: رقم واحد مفرد، أو مكرر 111، أو مختلفة 1234.</div><div class="card"><h4 class="mono">-?[0-9]+</h4>أرقام مع إمكانية إشارة سالب بالبداية.</div><div class="card"><h4 class="mono">faith|hope|charity</h4>أي كلمة من الثلاث.</div></div>
+  <div class="co memo"><span class="t">للحفظ</span><b class="mono">*</b> صفر فأكثر، <b class="mono">+</b> واحد فأكثر، <b class="mono">?</b> صفر أو واحد. الثلاثة تؤثر على ما <b>قبلها</b> مباشرة.</div>
+</section>
+
+<section id="sym2" title="علامات الاقتباس، الأقواس، السياق اللاحق" group="معاني الرموز">
+  <div class="tw"><table><thead><tr><th>الرمز</th><th>المعنى</th></tr></thead><tbody>
+   <tr><td class="mono">" "</td><td data-answer>أي شيء داخلها يعامل <b>حرفياً</b>. الرموز الخاصة (Metacharacter) تفقد معناها، <b>ما عدا</b> سلاسل الهروب الخاصة بلغة C مثل <span class="mono">\n</span></td></tr>
+   <tr><td class="mono">( )</td><td data-answer>تجمع سلاسل من التعابير المنتظمة معاً لتكوين تعبير جديد. مفيدة جداً مع <span class="mono">| * + ?</span></td></tr>
+   <tr><td class="mono">/</td><td data-answer>السياق اللاحق <span class="en">(Trailing context)</span>: طابق ما قبل <span class="mono">/</span> فقط إذا كان متبوعاً بما بعدها</td></tr></tbody></table></div>
+  <div class="cards"><div class="card"><h4 class="mono">"."</h4>نقطة حرفية. نفس الشيء: <span class="mono">[.]</span> أو <span class="mono">\.</span></div><div class="card"><h4 class="mono">(01)</h4>السلسلة الحرفية 01</div><div class="card"><h4 class="mono">a(bc|de)</h4>تطابق <span class="mono">abc</span> أو <span class="mono">ade</span></div></div>
+  <h3>السياق اللاحق <span class="mono">0/1</span></h3>
+  <p class="prose">تطابق الرقم <span class="mono">0</span> في السلسلة <span class="mono">01</span>، لكنها لا تطابق 0 في <span class="mono">02</span> أو <span class="mono">0</span> وحده. الجزء بعد <span class="mono">/</span> لا يُستهلك: يبقى جزءاً من الدخل لـ tokens التالية.</p>
+  <div class="co warn"><span class="t">مسموح / واحدة فقط</span>في كل نمط <span class="mono">/</span> واحدة فقط. لا يصح <span class="mono">a/b/c</span> للتعبير عن شرطين متتابعين. (flex يرفضه: <span class="en mono">unrecognized rule</span>)</div>
+  <div id="rx1"></div>
+</section>
+
+<section id="cls" title="داخل الأقواس المربعة [ ]" group="معاني الرموز">
+  <div class="tw"><table><thead><tr><th>النمط</th><th>يطابق محرفاً واحداً من</th></tr></thead><tbody>
+   <tr><td class="mono">[ab]</td><td data-answer><span class="mono">a</span> أو <span class="mono">b</span></td></tr>
+   <tr><td class="mono">[a,b]</td><td data-answer><span class="mono">a</span> أو <span class="mono">,</span> أو <span class="mono">b</span> (الفاصلة محرف عادي هنا، والـ or ضمني)</td></tr>
+   <tr><td class="mono">[a-z]</td><td data-answer>مجال: أي حرف واحد من a إلى z</td></tr>
+   <tr><td class="mono">[abcd]</td><td data-answer>a أو b أو c أو d</td></tr>
+   <tr><td class="mono">[^ce]</td><td data-answer>أي محرف <b>ما عدا</b> c و e (حتى الأرقام والسطر الجديد)</td></tr></tbody></table></div>
+  <ul class="prose"><li>الترتيب داخل <span class="mono">[ ]</span> غير مهم.</li><li>علامة <span class="mono">-</span> تستخدم للمجالات. إذا أردتها محرفاً عادياً، ضعها <b>بالبداية</b>: <span class="mono">[-+]</span>.</li><li>إذا وقعت <span class="mono">-</span> بين محرفين صارت مجالاً. مثال: <span class="mono">[+-*]</span> تعني «من + إلى *» وهذا مجال معكوس، flex يرفضه.</li></ul>
+  <div class="co memo"><span class="t">قاعدة آمنة</span>الشرطة <span class="mono">-</span> محرف عادي فقط في <b>أول</b> الأقواس (أو آخرها). أي مكان آخر = مجال.</div>
+</section>
+
+<section id="lab" title="مختبر: جرّب أي تعبير" group="معاني الرموز">
+  <p class="prose">اكتب نمطاً بصيغة flex وكلمات للفحص. «تطابق كاملة» يعني أن النمط يأخذ الكلمة كلها token واحداً. العمود الأخير يريك كيف يقسمها flex.</p>
+  <div id="rx2"></div>
+  <div class="co note"><span class="t">جرّب هذه</span><span class="mono">[a-z]+</span> مع <span class="mono">abc De</span>، ثم <span class="mono">-?[0-9]+</span> مع <span class="mono">12 -7 -</span>، ثم <span class="mono">A{1,3}</span> مع <span class="mono">AAAAA</span>.</div>
+</section>
+
+<section id="float" title="بناء تعبير العدد الحقيقي خطوة خطوة" group="كتابة تعبير صحيح">
+  <p class="prose"><b>المطلوب</b>: الصيغة العامة للأرقام التي تحوي أعداداً صحيحة أو حقيقية، مع أو بدون قسم أسي. نبدأ بأبسط حالة ثم نعقّد.</p>
+  <p class="prose">العدد الحقيقي له ثلاث حالات: <span class="mono" dir="ltr">5.5</span> (رقم.رقم)، <span class="mono" dir="ltr">5.</span> (رقم.)، <span class="mono" dir="ltr">.5</span> (.رقم). وبما أن الأعداد float تتضمن الأعداد int، نراعي حالة الإشارة (سالب أو موجب)، ولا يمكن غياب الرقمين معاً قبل وبعد الفاصلة، ويجب وجود عدد إجباري بعد E.</p>
+  <div class="lab" id="fl"></div>
+  <div class="co exam"><span class="t">التعبير النهائي (صحيح بصيغة flex)</span><span class="mono" dir="ltr">[-+]?([0-9]*\.?[0-9]+|[0-9]+\.[0-9]*)((E|e)(\+|-)?[0-9]+)?</span></div>
+  <ul class="prose"><li><b>لماذا النقطة إجبارية في الطرف الأيمن</b> (بدون <span class="mono">?</span>)؟ لأن الأعداد الصحيحة الخالية من النقطة (مثل 5) قبلناها بالفعل في الطرف الأيسر. لو وضعنا <span class="mono">?</span> بعد النقطة، لصار هذا الطرف يقبل الأعداد الصحيحة أيضاً (<span class="mono">[0-9]+</span>): غموض وتكرار <span class="en">(Ambiguity)</span>، أي أن 5 سيطابق الطرفين في آن واحد، وهذا يعقد عمل المحلل اللغوي.</li>
+   <li><span class="mono">( ... )?</span> الأخيرة وُضعت لجعل الأس <b>اختيارياً</b>.</li><li><span class="mono">[0-9]*\.?[0-9]*</span> مرفوض: كل أجزائه اختيارية، فيمكن أن يطابق القوس فارغاً.</li></ul>
+</section>
+
+<section id="lang" title="سطر واحد لكل تعبير، واللغات المنتظمة" group="كتابة تعبير صحيح">
+  <div class="co warn"><span class="t">ملاحظة</span>كل سطر يجب أن يحتوي على تعبير منتظم <b>واحد فقط</b> ويجب أن يكون في <b>بداية السطر تماماً</b>، بدون فراغ قبله، لأن الفراغ يُفهم على أنه جزء من التعبير المنتظم.</div>
+  <p class="prose">اللغات المنتظمة تُمثَّل بثلاث طرق:</p>
+  <ol class="prose"><li>التعابير المنتظمة.</li><li>الأتومات المنتهي اللاحتمي <span class="en">NFA</span>.</li><li>الأتومات المنتهي الحتمي <span class="en">DFA</span>.</li></ol>
+  <p class="prose">المحلل اللفظي يأخذ التعبير المنتظم ويحوله إلى أتومات حتمي أو لا حتمي.</p>
+</section>
+
+<section id="amb" title="الغموض Ambiguous وقاعدتا حله" group="الغموض">
+  <ul class="prose"><li>التعبير الواحد يكون مواصفة واضحة تماماً لرمز (token) واحد.</li><li>عندما نجمع مجموعة تعابير لتحديد كل رموز لغة ما، تنشأ حالات غموض: <b>تعبيران منتظمان يطابقان نفس السلسلة</b>.</li></ul>
+  <div class="cards"><div class="card"><h4>1. الطريق الأطول <span class="en">longest match</span></h4>التعبير الذي يطابق السلسلة <b>الأطول</b> هو الذي له الأولوية.</div>
+   <div class="card"><h4>2. قاعدة الأولوية <span class="en">Rule priority</span></h4>تكتب التعبيرات بالتسلسل. إذا طابق تعبيران نفس السلسلة <b>بنفس الطول</b>، فالمكتوب <b>أولاً</b> له الأولوية.</div></div>
+  <div class="co memo"><span class="t">الترتيب في الحكم</span>أولاً قارن الطول. إذا تعادلوا، انظر من مكتوب أولاً. (الطول أقوى من الترتيب)</div>
+  <h3>مثال بلوبيتسي</h3>
+  <p class="prose">قاعدتان: المعرفات <span class="en">identifiers</span> تسمح بأي كلمة تبدأ بحرف، و<span class="en">Keyword</span> تعرّف <span class="mono">if</span> ككلمة محجوزة. المترجم يرى <span class="mono">if</span>: متغير أم كلمة محجوزة؟</p>
+  <div class="tw"><table><thead><tr><th>الحالة</th><th>القاعدة</th><th>النتيجة</th></tr></thead><tbody>
+   <tr><td class="mono">ifstatment</td><td data-answer>الطريق الأطول</td><td data-answer>لن يقطعها إلى <span class="mono">if</span> و <span class="mono">statment</span>. متغير واحد لأنها أطول</td></tr>
+   <tr><td class="mono">twoVars</td><td data-answer>الطريق الأطول</td><td data-answer><span class="mono">ID(twoVars)</span> وليس <span class="mono">ID(two) ID(Vars)</span></td></tr>
+   <tr><td class="mono">if</td><td data-answer>الأولوية</td><td data-answer>معظم اللغات تضع الكلمات المحجوزة (<span class="mono">if, else, while</span>) <b>قبل</b> تعريف المتغيرات. التعبيران بنفس الطول، فيختار الأول: <span class="mono">IF_TOKEN</span> بدل متغير اسمه if</td></tr></tbody></table></div>
+  <div class="co note"><span class="t">Example</span><span class="mono" dir="ltr">Identifier tokens: [a-z]+ , Sample keyword tokens: if, then, ...</span>. How do we tokenize? <span class="mono" dir="ltr">twoVars ==> ID(twoVars) or ID(two) ID(Vars)</span>، <span class="mono" dir="ltr">if ==> ID(if) or IF</span>. المثال يوضح كيف تختار أداة التقطيع <span class="en">tokenizer</span> تصنيف المدخلات.</div>
+</section>
+
+<section id="ex12" title="المثالان: ماذا لو كان الدخل 980 أو while9؟" group="الغموض">
+  <p class="prose">كل قاعدة: تعبير منتظم على اليسار، يتبعه إجراء (كود C) بين أقواس <span class="mono">{}</span> على اليمين.</p>
+  <div class="tw"><table><thead><tr><th>النمط</th><th>يطابق</th></tr></thead><tbody>
+   <tr><td class="mono">[0-9]</td><td data-answer>رقماً واحداً فقط. دخل 9 يطبع <span class="mono">Number of one digit</span></td></tr>
+   <tr><td class="mono">[0-9]+</td><td data-answer>الرقم مرة أو أكثر: الأرقام متعددة الخانات</td></tr>
+   <tr><td class="mono">"if" | "while"</td><td data-answer>الكلمات المحجوزة ويطبع <span class="mono">keyword</span></td></tr>
+   <tr><td class="mono">[a-z]+</td><td data-answer>أي سلسلة حروف صغيرة، يصنفها <span class="mono">identifier</span></td></tr>
+   <tr><td class="mono">.</td><td data-answer>«أي حرف آخر»: قاعدة افتراضية <span class="en">(default)</span> تلتقط الرموز غير المعرفة في القواعد التي تسبقها</td></tr>
+   <tr><td class="mono">yytext</td><td data-answer>متغير يحمل النص الذي تم مطابقته</td></tr></tbody></table></div>
+  <p class="prose">بدّل بين المثالين بالأعلى. جرّب <span class="mono">980</span> ثم <span class="mono">while9</span> ثم <span class="mono">9</span>:</p>
+  <div id="lx"></div>
+  <div class="tw"><table><thead><tr><th>الدخل</th><th>مثال 1 (<span class="mono">[0-9]</span> أولاً، keyword قبل <span class="mono">[a-z]+</span>)</th><th>مثال 2 (<span class="mono">[0-9]+</span> أولاً، <span class="mono">[a-z]+</span> قبل keyword)</th></tr></thead><tbody>
+   <tr><td class="mono">980 / 990</td><td data-answer><span class="mono">Number with multi digit</span>: <span class="mono">[0-9]+</span> أطول (الطريق الأطول)</td><td data-answer><span class="mono">Number with multi digit</span>: نفس الشيء رغم اختلاف الترتيب</td></tr>
+   <tr><td class="mono">while9</td><td data-answer><span class="mono">keyword</span> ثم <span class="mono">Number of one digit</span></td><td data-answer><span class="mono">identifier</span> ثم <span class="mono">Number with multi digit</span></td></tr>
+   <tr><td class="mono">9</td><td data-answer><span class="mono">Number of one digit</span> (تعادل بالطول، [0-9] مكتوبة أولاً)</td><td data-answer><span class="mono">Number with multi digit</span> (تعادل بالطول، [0-9]+ مكتوبة أولاً)</td></tr></tbody></table></div>
+  <ul class="prose"><li><b>980 في المثالين</b>: ترتيب القاعدتين لا يؤثر. عند وجود أكثر من رقم يطبق الطريق الأطول.</li>
+   <li><b>while9 في المثال 2</b>: <span class="mono">while</span> تطابق <span class="mono">[a-z]+</span> و keyword بنفس عدد الأحرف (5). القاعدة <span class="mono">[a-z]+</span> مكتوبة قبل، فتعتبر معرّفاً. هنا لا تعمل قاعدة الطريق الأطول، بل قاعدة الأولوية.</li>
+   <li><b>لماذا 9 تطبع multi digit بالمثال 2؟</b> 9 تطابق <span class="mono">[0-9]+</span> و <span class="mono">[0-9]</span> بنفس الطول (1)، و <span class="mono">[0-9]+</span> مكتوبة أولاً.</li></ul>
+  <div class="co warn"><span class="t">زيادة من flex الحقيقي</span>في المثال 2 يعطي flex تحذيرين <span class="en mono">rule cannot be matched</span> للسطرين 3 و 5: القاعدة <span class="mono">[0-9]</span> والقاعدة keyword لن تفوزا أبداً، لأن القاعدة التي قبل كل منهما تطابق نفس النص دائماً. والسطر الجديد بعد الدخل لا يطابقه أي نمط (النقطة لا تطابق <span class="mono">\n</span>)، فيطبعه flex كما هو: سطر فارغ بالخرج.</div>
+  <div class="co note"><span class="t">في الملف</span>كتب المثال 1 الطباعة بالشكل <span class="mono" dir="ltr">printf("\"Number of one digit\n\"")</span>. الـ <span class="mono">\"</span> تطبع علامة " حرفياً، فالخرج الحرفي يكون بين علامتي اقتباس. بالمحاكي كتبناها بدونها لتركز على الفكرة: أي قاعدة تفوز.</div>
+</section>
+
+<section id="fixes" title="أخطاء الملف الداعم" group="المراجعة">
+  <p class="prose">فحصنا كل تعبير في الملف مع flex 2.6.4 الحقيقي. هذا ما لا يعمل كما هو مكتوب:</p>
+  <div class="fix"><h4>1. <span class="mono" dir="ltr">(+|-)</span> في تعبير العدد الحقيقي (صفحة 03)</h4><div class="bd"><p><span class="lb2">بالملف:</span> <span class="mono" dir="ltr">((E|e)(+|-)?[0-9]+)?</span></p><p><span class="lb2">الإثبات:</span> flex يرفض السطر: <span class="en mono">unrecognized rule</span>. الـ <span class="mono">+</span> بعد <span class="mono">(</span> مباشرة تعني «تكرار» ولا يوجد شيء قبلها لتكرره.</p><p><span class="lb2">الصحيح:</span> <span class="mono" dir="ltr">(\+|-)</span> أو <span class="mono" dir="ltr">[-+]</span>. الفكرة بالملف صحيحة (إشارة اختيارية بعد E)، والكتابة فقط تحتاج <span class="mono">\</span>.</p></div></div>
+  <div class="fix"><h4>2. «في حالة <span class="mono">[+-]</span> يظهر خطأ» (صفحة 02، ملاحظة بلوبيتسية)</h4><div class="bd"><p><span class="lb2">الإثبات:</span> flex يقبل <span class="mono">[+-]</span> ويطابق + و - عادي: الشرطة في <b>آخر</b> الأقواس لا تكوّن مجالاً. الخطأ يظهر عندما تقع الشرطة <b>بين محرفين</b>، مثل <span class="mono">[+-*]</span> (مجال معكوس).</p><p><span class="lb2">بالامتحان:</span> وضع <span class="mono">-</span> بالبداية <span class="mono">[-+]</span> صحيح دائماً، فاكتبه هكذا. إذا جاء السؤال بنص الملف («يجب وضع - بالبداية») فاختره.</p></div></div>
+</section>
+
+<script data>
+const DATA={
+why:[
+ ['ما الفرق بين * و + و ?','* صفر أو أكثر من تكرار التعبير السابق. + مرة أو أكثر. ? صفر أو مرة واحدة (اختياري).'],
+ ['ما معنى ^ ؟','إذا جاء في بداية التعبير: يطابق بداية السطر. إذا جاء في بداية [ ]: نفي لما داخل الأقواس.'],
+ ['اشرح السياق اللاحق 0/1.','يطابق 0 فقط إذا كان متبوعاً بـ 1. يطابق 0 في 01، ولا يطابقها في 02 أو 0. الـ 1 لا تستهلك وتبقى للـ tokens التالية. مسموح / واحدة فقط بكل نمط.'],
+ ['ما هو الغموض؟','عندما نجمع تعابير منتظمة لتحديد كل رموز اللغة، قد يطابق تعبيران نفس السلسلة.'],
+ ['اذكر قاعدتي حل الغموض.','1. الطريق الأطول: التعبير الذي يطابق السلسلة الأطول له الأولوية. 2. الأولوية: إذا تطابق تعبيران مع نفس السلسلة بنفس الطول، فالمكتوب أولاً له الأولوية.'],
+ ['علّل: النقطة إجبارية في الطرف الأيمن من تعبير العدد الحقيقي.','لأن الأعداد الصحيحة بدون نقطة قُبلت في الطرف الأيسر. لو جعلناها اختيارية لطابق العدد الصحيح الطرفين معاً: غموض وتكرار يعقد عمل المحلل.'],
+ ['لماذا يطبع المثال 2 identifier لكلمة while؟','while تطابق [a-z]+ و keyword بنفس الطول 5. قاعدة [a-z]+ مكتوبة أولاً، فتفوز حسب قاعدة الأولوية.'],
+ ['ما طرق تمثيل اللغات المنتظمة؟','التعابير المنتظمة، الأتومات المنتهي اللاحتمي NFA، الأتومات المنتهي الحتمي DFA.']],
+quiz:[
+ ['defs','الـ `String`:',['سلسلة منتهية من الرموز مأخوذة من الأبجدية','مجموعة لا منتهية من الرموز','رمز واحد من ASCII','تعبير منتظم'],0,'منتهية، ومن الأبجدية.'],
+ ['defs','رموز `ASCII` هي مثال على:',['أبجدية Alphabet','String','Token','Lexeme'],0,'الأبجدية مجموعة رموز.'],
+ ['sym','النقطة `.` تطابق:',['أي محرف واحد ما عدا السطر الجديد','أي محرف بما فيه السطر الجديد','نقطة حرفية فقط','أي عدد من المحارف'],0,'ما عدا \\n (Enter).'],
+ ['sym','`A{1,3}` تطابق:',['A من مرة إلى ثلاث مرات','A مرة واحدة و3 مرات فقط','A أو 1 أو 3','A ثلاث مرات بالضبط'],0,'{min,max}.'],
+ ['sym','الفرق بين `*` و `+`:',['* تسمح بصفر مرة، + تحتاج مرة على الأقل','+ تسمح بصفر مرة، * تحتاج مرة على الأقل','لا فرق','* لمحرف واحد و + لكلمة'],0,'* صفر أو أكثر، + مرة أو أكثر.'],
+ ['sym','`-?[0-9]+` لا تطابق كاملة:',['`-`','`-7`','`12`','`0`'],0,'+ تحتاج رقماً واحداً على الأقل.'],
+ ['sym','`^` في `^ab`:',['تطابق ab فقط في بداية السطر','تنفي ab','تطابق كل شيء عدا ab','تطابق ab في نهاية السطر'],0,'^ بأول التعبير = بداية السطر. النفي فقط داخل [ ].'],
+ ['sym','`faith|hope|charity`:',['تطابق أي كلمة من الثلاث','تطابق الثلاث متتالية','تطابق faith فقط','خطأ في flex'],0,'| عامل التخيير.'],
+ ['sym2','داخل علامات الاقتباس `" "`:',['الرموز الخاصة تفقد معناها، ما عدا سلاسل الهروب مثل \\n','كل شيء يحتفظ بمعناه','فقط النقطة تفقد معناها','لا يسمح بالأرقام'],0,'"a.b" تطابق a.b حرفياً، و "\\n" تبقى سطراً جديداً.'],
+ ['sym2','`a(bc|de)` تطابق:',['abc أو ade','abcde فقط','a أو bc أو de','abde'],0,'الأقواس تجمع البديلين.'],
+ ['sym2','`0/1` مع الدخل `02`:',['لا تطابق','تطابق 0','تطابق 02','تطابق 2'],0,'الـ 0 يجب أن يتبعه 1.'],
+ ['sym2','كم `/` مسموح في النمط الواحد؟',['واحدة فقط','اثنتان','أي عدد','ولا واحدة'],0,'لا يصح a/b/c.'],
+ ['cls','`[a,b]` تطابق:',['a أو , أو b','a أو b فقط','السلسلة a,b','من a إلى b'],0,'الفاصلة محرف عادي داخل الأقواس.'],
+ ['cls','`[a-z]` تطابق:',['حرفاً واحداً من a إلى z','السلسلة a-z','a أو - أو z','كل الحروف الصغيرة مرة واحدة'],0,'مجال، ومحرف واحد فقط.'],
+ ['cls','أين نضع `-` لتكون محرفاً عادياً داخل `[ ]`؟',['في البداية مثل [-+]','بين محرفين مثل [+-*]','لا يمكن أبداً','بعد ^ وقبل ]'],0,'بين محرفين تصير مجالاً.'],
+ ['cls','`[^ce]` تطابق:',['أي محرف ما عدا c و e','c و e فقط','سطراً يبدأ بـ c أو e','^ أو c أو e'],0,'^ بأول الأقواس = نفي.'],
+ ['lab','`[a-z]+` مع الدخل `De`:',['تطابق e فقط','تطابق De','لا تطابق شيئاً','تطابق D فقط'],0,'D كبيرة ليست ضمن a-z.'],
+ ['lab','`A{1,3}` مع الدخل `AAAAA` يقسمها flex:',['AAA ثم AA','AAAAA','A A A A A','AA AA A'],0,'يأخذ الأطول المسموح (3)، ثم يبدأ من جديد.'],
+ ['float','`[-+]?[0-9.]+` مشكلته أنه:',['يقبل ... و 1.2.3 لأن النقطة داخل الأقواس تتكرر','لا يقبل 5.5','لا يقبل الإشارة','لا يقبل الأعداد الصحيحة'],0,'مجموعة أرقام أو فواصل أو خليط، فنخرج النقطة خارج [ ] لتظهر مرة واحدة مع \\.'],
+ ['float','في `[0-9]+\\.[0-9]*` لماذا النقطة إجبارية؟',['لأن الأعداد الصحيحة قُبلت في الطرف الأيسر، ولو جعلناها ? لحصل غموض','لأن flex لا يقبل \\.?','لأن الأس يحتاجها','لأن [0-9]* لا يقبل الأرقام'],0,'5 كانت ستطابق الطرفين معاً.'],
+ ['float','ماذا يطابق `[-+]?[0-9]*\\.?[0-9]+`؟',['5 و 5.5 و .5 ولا يطابق 5. كاملة','5. فقط','كل شيء','لا يطابق .5'],0,'بعد النقطة يجب رقم واحد على الأقل. الحالة 5. نحلها بالطرف الثاني.'],
+ ['float','لماذا وضعنا `?` بعد قوس الأس الأخير؟',['لجعل الأس اختيارياً','لجعل الإشارة إجبارية','لقبول الأحرف','لتكرار الأس'],0,'العدد قد يأتي بدون E.'],
+ ['lang','أين يجب أن يبدأ التعبير المنتظم في سطره؟',['في بداية السطر تماماً بدون فراغ','بعد tab','بعد مسافة واحدة','في أي مكان'],0,'الفراغ قبله يفهم كجزء منه.'],
+ ['lang','أي مما يلي ليس طريقة لتمثيل اللغات المنتظمة؟',['CFG','التعابير المنتظمة','NFA','DFA'],0,'CFG للقواعد خارج السياق (المحلل القواعدي).'],
+ ['amb','قاعدة الطريق الأطول:',['التعبير الذي يطابق السلسلة الأطول له الأولوية','التعبير الأطول كتابة له الأولوية','المكتوب أولاً له الأولوية دائماً','التعبير الأقصر يفوز'],0,'الطول للنص المطابَق، لا لطول النمط.'],
+ ['amb','`ifstatment` مع قاعدتي identifiers و keyword if:',['متغير واحد لأنها أطول','if ثم statment','keyword فقط','خطأ'],0,'الطريق الأطول.'],
+ ['amb','تعبيران طابقا نفس السلسلة بنفس الطول:',['يفوز المكتوب أولاً','يفوز المكتوب آخراً','يفوز الأقصر كتابة','يعطي flex خطأ'],0,'قاعدة الأولوية.'],
+ ['amb','لماذا تضع اللغات الكلمات المحجوزة قبل تعريف المتغيرات؟',['حتى تفوز if كـ keyword عند تعادل الطول','حتى يسرع المحلل','لأن المتغيرات أطول','لأن flex يقرأ من الأسفل'],0,'IF_TOKEN بدل متغير اسمه if.'],
+ ['ex12','المثال 1، الدخل `980`:',['Number with multi digit','Number of one digit ثلاث مرات','identifier','Mystery character'],0,'[0-9]+ تطابق 3 محارف، أطول.'],
+ ['ex12','المثال 1، الدخل `while9`:',['keyword ثم Number of one digit','identifier ثم Number with multi digit','identifier فقط','keyword ثم Number with multi digit'],0,'تعادل while بين keyword و [a-z]+ وkeyword أولاً. و 9 تعادل بين [0-9] و [0-9]+ و [0-9] أولاً.'],
+ ['ex12','المثال 2، الدخل `while9`:',['identifier ثم Number with multi digit','keyword ثم Number of one digit','keyword ثم Number with multi digit','identifier ثم Number of one digit'],0,'بالمثال 2 القاعدتان [a-z]+ و [0-9]+ مكتوبتان أولاً.'],
+ ['ex12','المثال 2، الدخل `9`:',['Number with multi digit','Number of one digit','keyword','لا يطبع شيئاً'],0,'تعادل بالطول، و [0-9]+ مكتوبة أولاً.'],
+ ['ex12','`yytext` هو:',['متغير يحمل النص الذي تمت مطابقته','عدد المحارف المطابقة','اسم الملف','قاعدة افتراضية'],0,'نطبعه بـ %s.'],
+ ['fixes','كيف نكتب إشارة الأس الاختيارية بشكل يقبله flex؟',['(\\+|-)?','(+|-)?','(+-)?','{+|-}?'],0,'+ بعد ( مباشرة لا يوجد قبلها شيء تكرره: unrecognized rule.']],
+cards:[
+ ['.','أي محرف ما عدا \\n'],['[ ]','محرف واحد من داخل الأقواس'],['^','بداية السطر، أو نفي داخل [ ] بأولها'],['$','نهاية السطر'],['{1,3}','عدد مرات تكرار ما قبله: من 1 إلى 3'],
+ ['*','صفر أو أكثر'],['+','مرة أو أكثر'],['?','صفر أو مرة'],['|','تخيير: هذا أو ذاك'],['" "','حرفي، ما عدا سلاسل هروب C'],['( )','تجميع تعابير'],['/','سياق لاحق: 0/1'],
+ ['[a,b]','a أو , أو b'],['- داخل [ ]','مجال، إلا في البداية'],['الطريق الأطول','الأطول تطابقاً يفوز'],['قاعدة الأولوية','عند تعادل الطول: المكتوب أولاً'],
+ ['العدد الحقيقي',`[-+]?([0-9]*\\.?[0-9]+|[0-9]+\\.[0-9]*)((E|e)(\\+|-)?[0-9]+)?`],['تمثيل اللغات المنتظمة','RE، NFA، DFA']]};
+</script>
+
+<script widgets>
+RxLab($('#rx1'),{pat:'0/1',words:'01 02 0 011',presets:[['0/1','01 02 0 011'],['"a.b"','a.b axb'],['a.b','a.b axb a\\nb'],['(01)','0101 1 0'],['a(bc|de)','abc ade abe abde']]});
+RxLab($('#rx2'),{pat:'[a-z]+',words:'abc De x9',presets:[['[a-z]+','abc De x9'],['[0-9]+','123 4 a5'],['-?[0-9]+','12 -7 - 5'],['A{1,3}','A AAA AAAAA'],['0{5}','00000 0000000'],['[ae,]','a,e,b'],['[^ce]','abcde'],['[-+]','+ - *'],['faith|hope|charity','hope charity faith!']]});
+/* float stepper */
+(()=>{const V=[['الخطوة 1: أرقام مع إشارة','[-+]?[0-9]+','عدد صحيح مؤشر أو غير مؤشر. لا يمثل رقماً بفاصلة عشرية.'],['الخطوة 2: نضع النقطة داخل الأقواس','[-+]?[0-9.]+','يعني ظهور مجموعة أرقام أو مجموعة فواصل أو خليط. لاحظ أنه يقبل ... و 1.2.3.'],['الخطوة 3: نخرج النقطة ونضع \\','[-+]?[0-9]*\\.?[0-9]+','النقطة تظهر مرة واحدة، و \\ تفقدها معناها. [0-9]* أضيفت لمراعاة العدد integer. لكن 5. لا تُقبل كاملة.'],['الخطوة 4: طرفان بـ |','[-+]?([0-9]*\\.?[0-9]+|[0-9]+\\.[0-9]*)','الطرف الأيمن يقبل 5. والنقطة فيه إجبارية.'],['الخطوة 5: نضيف الأس الاختياري','[-+]?([0-9]*\\.?[0-9]+|[0-9]+\\.[0-9]*)((E|e)(\\+|-)?[0-9]+)?','الشكل النهائي. يجب رقم بعد E.']];
+ const W=['5','-12','5.5','.5','5.','...','1.2.3','-3.2e+7','1E9','e5'];let k=0;const host=$('#fl');
+ const draw=()=>{const[t,p,n]=V[k];const f=LEX.fx2js(p,{}),m={rules:[{no:1,pat:p,act:'',...f}],en:{},vars:{}};
+  host.innerHTML=`<div class="lab-h"><span class="ttl">${t}</span><span class="spacer"></span><button class="btn" data-p ${k?'':'disabled'}>السابق</button><button class="btn pri" data-n ${k<V.length-1?'':'disabled'}>التالي</button></div><pre class="code">${esc(p)}</pre><p class="small">${n}</p><div class="tw"><table class="rx-t"><thead><tr><th>الدخل</th><th>يطابق كاملاً؟</th><th>كيف يقسمه flex</th></tr></thead><tbody>${W.map(w=>{const S=LEX.runL(m,w,{main:'once'}).steps,full=S.length===1&&S[0].rule===0;return`<tr><td><span class="mono">${esc(w)}</span></td><td>${full?'<b class="ok">نعم</b>':'<span class="no">لا</span>'}</td><td><span class="mono">${S.map(s=>s.rule===0?`<mark>${esc(s.yytext)}</mark>`:esc(s.yytext)).join('')}</span></td></tr>`}).join('')}</tbody></table></div>`;
+  $('[data-p]',host).onclick=()=>{k--;draw()};$('[data-n]',host).onclick=()=>{k++;draw()}};draw()})();
+LexLab($('#lx'),{progs:['ex1','ex2'],note:'السطر المضيء بالكود هو القاعدة الفائزة، والأصفر قواعد طابقت لكنها خسرت.'});
+</script>
