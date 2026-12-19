@@ -935,7 +935,7 @@ function matchAt(r,s,pos,cache){if(r.err)return-1;if(r.bol&&pos>0&&s[pos-1]!=='\
 function evalX(x,c){x=x.trim();let m;
   if(/^-?\d+$/.test(x))return+x;if(/^'.'$/.test(x))return x.charCodeAt(1);if(x[0]==='"')return unq(x);
   if(x==='yytext')return c.yytext;if(x==='*yytext'||x==='yytext[0]')return{ch:c.yytext[0]};if(x==='yyleng')return c.yytext.length;
-  if((m=x.match(/^atoi\s*\(\s*yytext\s*\)$/)))return parseInt(c.yytext,10)||0;if((m=x.match(/^strlen\s*\(\s*yytext\s*\)$/)))return c.yytext.length;
+  if((m=x.match(/^atoi\s*\(\s*yytext\s*\)$/)))return parseInt(c.yytext,10)||0;if(/^atof\s*\(\s*yytext\s*\)$/.test(x))return parseFloat(c.yytext)||0;if((m=x.match(/^strlen\s*\(\s*yytext\s*\)$/)))return c.yytext.length;
   if(x in c.en)return c.en[x];if(x in c.vars)return c.vars[x];if(/^\w+$/.test(x))throw Error(`المتحول ${x} غير معرّف`);
   if((m=x.match(/^(.+?)\s*([+\-])\s*(\w+)$/))){const a=num(evalX(m[1],c)),b=num(evalX(m[3],c));return m[2]==='+'?a+b:a-b}
   throw Error(`المحاكي لا يفهم ${x}`)}
@@ -949,7 +949,7 @@ function runAct(act,c){let a=act.trim();if(a==='|')return{};if(a.startsWith('{')
     if(st==='ECHO'){c.out(c.yytext);continue}
     if((m=st.match(/^return\s*(.*)$/))){return{ret:num(evalX(m[1]||'0',c))}}
     if((m=st.match(/^(\w+)\s*(\+\+|--)$/))||(m=st.match(/^(\+\+|--)\s*(\w+)$/))){const v=m[1].startsWith('+')||m[1].startsWith('-')?m[2]:m[1],op=m[1]===v?m[2]:m[1];if(!(v in c.vars))throw Error(`المتحول ${v} غير معرّف`);c.vars[v]+=op==='++'?1:-1;continue}
-    if((m=st.match(/^(\w+)\s*([+\-]?=)\s*(.+)$/))){const v=m[1];if(!(v in c.vars))throw Error(`المتحول ${v} غير معرّف`);const x=num(evalX(m[3],c));c.vars[v]=m[2]==='='?x:m[2]==='+='?c.vars[v]+x:c.vars[v]-x;continue}
+    if((m=st.match(/^(\w+)\s*([+\-]?=)\s*(.+)$/))){const v=m[1];if(!(v in c.vars))throw Error(`المتحول ${v} غير معرّف`);const x=num(evalX(m[3],c));c.vars[v]=m[2]==='='?Math.trunc(x):m[2]==='+='?c.vars[v]+x:c.vars[v]-x;continue}
     throw Error(`المحاكي لا يفهم التعليمة: ${st}`)}
   return{}}
 /* one call of the scanner over the whole input */
@@ -970,7 +970,7 @@ function runL(model,input,opt={}){const R=model.rules,cache=new Map(),vars={...m
 /* rules that never win on a sample of short strings: what flex reports as "rule cannot be matched" */
 function deadRules(model){const R=model.rules,cache=new Map();const al=new Set(['a','z','A','1','9',' ','\t','\n','.','+','-','*','/','(',')','|','#','x','e','E']);const words=new Set();
   R.forEach(r=>{for(const m of r.pat.matchAll(/"([^"]*)"/g)){words.add(m[1]);[...m[1]].forEach(c=>al.add(c))}for(const c of r.pat.replace(/\\./g,''))if(/[\w+\-*\/|().]/.test(c))al.add(c)});
-  const A=[...al],S=new Set([...words,...A]);for(const a of A)for(const b of A){S.add(a+b);for(const w of words)S.add(w+b)}
+  const A=[...al],S=new Set([...words,...A]);for(const a of A)for(const b of A){S.add(a+b);for(const w of words)S.add(w+b);for(const c of A)S.add(a+b+c)}
   const won=new Set();for(const s of S){const c=R.map((r,i)=>({i,len:matchAt(r,s,0,cache)})).filter(x=>x.len>0);if(!c.length)continue;const b=Math.max(...c.map(x=>x.len));won.add(c.find(x=>x.len===b).i)}
   return R.map((r,i)=>i).filter(i=>!won.has(i)&&!R[i].err&&R[i].act.trim()!=='|').map(i=>R[i].no)}
 /* visible form of a string: newline, tab, space */
@@ -1154,6 +1154,59 @@ main(int argc, char **argv)
 	yylex();
 	printf("Lines: %3d  Words: %3d  Chars: %3d\\n", lines, words, chars);
 }`},
+pastA:{name:'نموذج A (2025-2026)',from:'دورة 2025-2026، نموذج A',main:'once',inputs:['+-+9\n','A9+\n','AA+++97?$+89.8\n','67.56\n','Ahmad\n'],
+src:`%%
+"+"	{ printf("Plus "); }
+"-"	{ printf("Sub "); }
+[-]?[0-9]+	{ printf("NNumber "); }
+[+]?[0-9]+	{ printf("PNumber "); }
+[0-9]+\\.*[0-9]	{ printf("Real "); }
+[0-9]+	{ printf("Int "); }
+[A-Z][A-Z]+	{ printf("Identifier "); }
+.	{ printf("Unknown "); }
+%%
+int main(void)
+{
+	yylex();
+	return 0;
+}
+int yywrap(void)
+{
+	return 1;
+}`},
+pastC:{name:'نموذج C (دفعة 24)',from:'دفعة 24، نموذج C: ملف testl.l، و main تطبع كل token يرجعه',main:'loop',inputs:['6-5;','6-5-3.5;','6*35;','+79','ahmad9;','7.0/3.5;','6*3.5+++;'],
+onTok:(t,v)=>{const c=String.fromCharCode(t);return 'IRU'.includes(c)?`${c}(${v.yylval}) `:`${c} `},
+src:`%{
+#include <stdlib.h>
+int yylval;
+%}
+%%
+"+"	{return 'P'; }
+"-"	{return 'S'; }
+"*"	{return 'M'; }
+"/"	{return 'D'; }
+\\n	{ }
+[\\t]*	{ }
+[-+]*[0-9]+	{yylval= atoi(yytext); return 'I'; }
+[-+]?[0-9]+\\.[0-9]+	{yylval= atof(yytext); return 'R'; }
+[0-9]+	{yylval= atoi(yytext); return 'U'; }
+[A-Za-z][A-Za-z]*	{return 'V'; }
+";"	{return ';' ;}
+.	{ printf("error %c" , *yytext); }
+%%
+int main(void)
+{
+	int tok;
+	while ((tok = yylex()) != 0) {
+		if (tok == 'I' || tok == 'R' || tok == 'U') printf("%c(%d) ", tok, yylval);
+		else printf("%c ", tok);
+	}
+	return 0;
+}
+int yywrap(void)
+{
+	return 1;
+}`},
 ex1:{name:'example1.l',from:'عملي 2، Simple Example 1',main:'once',inputs:['980\n','while9\n','if\n','x\n'],
 src:`%%
 [0-9]	{ printf("Number of one digit\\n"); }
@@ -1257,7 +1310,7 @@ function genOut(key){const P=PROGS[key],M=LEX.parseL(P.src);for(let t=0;t<40;t++
 function OutDrill(host,keys){let n=0,ok=0;host.innerHTML='<div data-q></div><div class="row"><span class="muted small" data-s></span><span class="spacer"></span><button class="btn pri" data-n>سؤال آخر</button></div>';
   const go=()=>qView($('[data-q]',host),genOut(pickR(keys)),{onPick:k=>{n++;if(k===0)ok++;$('[data-s]',host).textContent=`${ok} صح من ${n}`}});$('[data-n]',host).onclick=go;go()}
 const optH=x=>x[0]==='<'?x:/[\u0600-\u06FF]/.test(x)?x:`<span class="en mono" style="white-space:normal">${esc(x)}</span>`;
-function qView(host,q,{fb=true,sel=null,onPick}={}){const ord=q.ord||(q.ord=shuffle([...q.o.keys()]));host.innerHTML=`<div class="qq">${q.q}</div>${q.fig||''}<div class="opts">${ord.map((k,i)=>`<button class="opt" data-k="${k}"><span class="k">${i+1}</span><span>${optH(q.o[k])}</span></button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;const bs=$$('.opt',host);
+function qView(host,q,{fb=true,sel=null,onPick}={}){const ord=q.ord||(q.ord=shuffle([...q.o.keys()]));host.innerHTML=`<div class="qq">${q.q}</div>${q.fig||''}<div class="opts">${ord.map((k,i)=>`<button class="opt" data-k="${k}"><span class="k">${q.lt?q.lt[i]:i+1}</span><span>${optH(q.o[k])}</span></button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;const bs=$$('.opt',host);
   const mark=k=>{bs.forEach(b=>{b.disabled=true;if(+b.dataset.k===0)b.classList.add('ok');else if(+b.dataset.k===k)b.classList.add('no')});const z=$('.fb',host);z.className='fb '+(k===0?'ok':'no');z.innerHTML=`<b class="h">${k===0?'صح':k==null?'بلا جواب':'غلط'}</b>${q.w}`};
   if(fb==='done'){mark(sel);return}bs.forEach(b=>{if(sel===+b.dataset.k)b.classList.add('sel');b.onclick=()=>{const k=+b.dataset.k;if(fb)mark(k);else bs.forEach(x=>x.classList.toggle('sel',x===b));onPick&&onPick(k)}})}
 function Exam(host,{mk,key='mock',mins=30,intro='',again='امتحان جديد',prac=true}={}){let qs,ans,i,t0,tm,done,pr,N=0;

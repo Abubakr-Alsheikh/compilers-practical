@@ -1,0 +1,202 @@
+<script type="application/json" meta>
+{"out":"exams/past-papers.html","lecture":"cc-past","group":"قبل الامتحان","title":"دورات سابقة محلولة","short":"دورات سابقة محلولة",
+"desc":"دورة 2025-2026 نموذج A ودورة الدفعة 24 نموذج C: امتحان تفاعلي، حل كل سؤال مع السبب، وطريقة حل الأسئلة المشابهة.",
+"h1":"دورتان سابقتان: حلّهما ثم افهم الطريقة",
+"lead":"كل جواب هنا مفحوص بتشغيل الملفات على <b>flex و bison الحقيقيين</b>. في أماكن قليلة الجواب الحقيقي يختلف عن إشارات الطلاب على الورقة، وشرحنا السبب.",
+"howto":["اقرأ القسمين 01 و 02: ربط flex مع bison وقواعد Exp و Term و Factor. هذا الجزء ليس بالملفات الداعمة لكنه جاء بالدورتين.","اقرأ طريقة الحل في القسم 03.","حل نموذج A بوضع «امتحان» قبل أن تقرأ جدول الحلول، ثم راجع أخطاءك.","نفس الشيء لنموذج C.","أنهِ بقسم «الأفكار المهمة»."],
+"pic":"<svg viewBox='0 0 150 84' aria-hidden='true'><rect x='22' y='10' width='48' height='64' rx='5' class='o'/><rect x='80' y='10' width='48' height='64' rx='5' class='p'/><path d='M30 28H62M30 40H62M88 28H120M88 40H120' class='p'/></svg>"}
+</script>
+
+<section id="bison" title="ربط flex مع bison: ما تحتاجه للدورات" group="ما تحتاجه قبل الحل">
+  <div class="co warn"><span class="t">انتبه</span>الملفات الداعمة الثلاثة لهذه السنة تذكر bison فقط كاسم: «المحلل القواعدي». الدورتان فيهما ملف قواعدي وقواعد Exp. حسب رسالة الدفعة تم حذف محاضرتين هذه السنة، فقد لا يأتي هذا الجزء. اقرأه بسرعة حتى لا تتفاجأ.</div>
+  <div class="flow"><span class="bx">test.y</span><span class="ar">→</span><span class="lb">bison -d</span><span class="ar">→</span><span class="bx">y.tab.c + y.tab.h</span></div>
+  <div class="flow"><span class="bx">test.l</span><span class="ar">→</span><span class="lb">flex</span><span class="ar">→</span><span class="bx">lex.yy.c</span></div>
+  <div class="flow"><span class="bx">y.tab.c + lex.yy.c</span><span class="ar">→</span><span class="lb">gcc</span><span class="ar">→</span><span class="bx t">a.exe</span></div>
+  <div class="tw"><table><thead><tr><th>الفكرة</th><th>الشرح</th></tr></thead><tbody>
+   <tr><td>ترتيب الأوامر</td><td data-answer>flex و bison <b>لا يهم ترتيبهما</b>: كل واحد يولد ملف C لوحده. <b>gcc يجب أن يكون بعدهما</b>، لأنه يترجم الملفين الناتجين. (فحصناها: flex لا يقرأ <span class="mono">y.tab.h</span>، هو ينسخ سطر <span class="mono">#include</span> فقط)</td></tr>
+   <tr><td class="mono">#include "y.tab.h"</td><td data-answer>ملف يولده bison، فيه أسماء الـ tokens. نضعه بتصريحات ملف flex</td></tr>
+   <tr><td class="mono">return 'P';</td><td data-answer>المحلل المفرداتي يرجع token للمحلل القواعدي. هنا الـ token محرف واحد بين <span class="mono">' '</span></td></tr>
+   <tr><td class="mono">yyparse()</td><td data-answer>تبدأ المحلل القواعدي. هي التي تستدعي <span class="mono">yylex()</span> كلما احتاجت token. main واحدة فقط وتكون بملف bison</td></tr>
+   <tr><td class="mono">Start: exp ';' {...}</td><td data-answer>قاعدة قواعدية: إذا جاءت الـ tokens بهذا الترتيب بالضبط، نفذ الإجراء. <span class="mono">|</span> تعني «أو قاعدة أخرى»</td></tr>
+   <tr><td class="mono">$$ = $1 * $3</td><td data-answer><span class="mono">$1</span> قيمة أول عنصر (yylval الخاص به)، <span class="mono">$3</span> الثالث، <span class="mono">$$</span> قيمة الطرف الأيسر</td></tr>
+   <tr><td>تسلسل tokens لا يطابق أي قاعدة</td><td data-answer>المحلل القواعدي لا يتعرف على العبارة (syntax error). بالدورة <span class="mono">yyerror()</span> ترجع 1 بدون طباعة، فلا يظهر شيء</td></tr></tbody></table></div>
+  <div class="co memo"><span class="t">للحفظ</span>flex يقطّع ويسمّي (tokens). bison يتأكد من الترتيب ويحسب. سؤال «هل يتعرف عليه؟» = هل تسلسل الـ tokens موجود كقاعدة؟</div>
+</section>
+
+<section id="gram" title="قواعد Exp و Term و Factor: الاشتقاق والغموض" group="ما تحتاجه قبل الحل">
+  <pre class="code">Exp    → Exp + Exp | Exp - Exp | Term
+Term   → Term * Factor | Term / Factor | Factor
+Factor → (Exp) | +Int | -Int</pre>
+  <ul class="prose"><li><b>هل تستطيع القواعد توليد سلسلة؟</b> امشِ من اليسار: كل عامل (Factor) رقم أو <span class="mono">(Exp)</span>، وبين العوامل <span class="mono">+ - * /</span>. ابحث عن شيء لا يمكن وضعه: مثلاً <span class="mono">4*++7</span>: بعد <span class="mono">*</span> يجب Factor، و <span class="mono">++7</span> ليس Factor (إشارة واحدة فقط قبل Int).</li>
+   <li><b>القواعد غامضة</b> إذا وجدت سلسلة لها أكثر من شجرة. هنا الغموض من <span class="mono">Exp → Exp + Exp | Exp - Exp</span>: أي سلسلة فيها <b>عمليتا جمع/طرح أو أكثر</b> لها شجرتان. <span class="mono">5+7+8</span>: إما <span class="mono">(5+7)+8</span> أو <span class="mono">5+(7+8)</span>.</li>
+   <li>الضرب والقسمة تحت <span class="mono">Term → Term * Factor</span>: يسارية ومحددة، شجرة واحدة. <span class="mono">5*9/4</span> شجرة واحدة، و <span class="mono">3+5*7</span> فيها + واحدة فقط فشجرة واحدة.</li></ul>
+  <div class="co note"><span class="t">ملاحظة على نموذج A</span>حرفياً <span class="mono">Factor</span> يحتاج إشارة قبل Int. لكن كل خيارات الأسئلة تبدأ برقم بدون إشارة، فواضح أن واضع الأسئلة يعتبر الرقم بدون إشارة مقبولاً. حل على هذا الأساس.</div>
+  <div class="co memo"><span class="t">للحفظ</span>عمليتان + أو - بنفس السلسلة = غامضة. ضرب وقسمة فقط، أو جمع واحد = غير غامضة.</div>
+</section>
+
+<section id="method" title="طريقة حل أي سؤال من هذه الأسئلة" group="ما تحتاجه قبل الحل">
+  <ol class="prose"><li><b>رقّم القواعد</b> كما بالورقة. سؤال «يتم تفسيره وفق السطر كذا» يقصد رقم السطر بالورقة.</li>
+   <li><b>قطّع الدخل</b> من اليسار: عند كل موضع، كل قاعدة تأخذ أطول ما تستطيع. الأطول يفوز، وعند التعادل السطر الأسبق.</li>
+   <li><b>انتبه للإشارات داخل الأرقام</b>: <span class="mono">[-+]*[0-9]+</span> تأكل الإشارة مع الرقم. <span class="mono">6-5</span> يصبح <span class="mono">6</span> ثم <span class="mono">-5</span> (رقمان، بدون طرح!).</li>
+   <li><b>اكتب الـ tokens</b>: مثلاً <span class="mono">I M I ;</span></li>
+   <li><b>ابحث عن قاعدة قواعدية</b> بنفس الترتيب بالضبط. موجودة؟ نفذ إجراءها واحسب. غير موجودة؟ «لا يتعرف عليه قواعدياً».</li>
+   <li><b>احسب بالنوع الصحيح</b>: <span class="mono">yylval</span> من نوع int، فـ <span class="mono">atof("3.5")</span> يُخزن 3.</li></ol>
+  <div class="co exam"><span class="t">سؤال «لا يستطيع توليد»</span>جرّب التعبير على كل خيار: هل يطابق السلسلة <b>كلها</b>؟ <span class="mono">[A-Z][A-Z]+</span> يحتاج حرفين كبيرين على الأقل: <span class="mono">X</span> لا، <span class="mono">Ahmad</span> لا (أحرف صغيرة).</div>
+</section>
+
+<section id="pa" title="نموذج A (2025-2026): امتحان" group="نموذج A">
+  <p class="prose">الدورة: الامتحان العملي لمقرر تصميم المترجمات 2025-2026، نموذج A، 30 علامة، مدته ساعة. الملف المفرداتي:</p>
+  <pre class="code">1  "+"              { printf("Plus "); }
+2  "-"              { printf("Sub "); }
+3  [-]?[0-9]+       { printf("NNumber "); }
+4  [+]?[0-9]+       { printf("PNumber "); }
+5  [0-9]+\.*[0-9]   { printf("Real "); }
+6  [0-9]+           { printf("Int "); }
+7  [A-Z][A-Z]+      { printf("Identifier "); }
+8  .                { printf("Unknown "); }</pre>
+  <p class="prose">والنموذج القواعدي هو <span class="mono">Exp / Term / Factor</span> من القسم 02، حيث Int يولده السطر 6.</p>
+  <div class="lab" id="exA"></div>
+  <h3>جرّب الملف بنفسك</h3>
+  <div id="lxA"></div>
+</section>
+
+<section id="pas" title="نموذج A: الحلول مع السبب" group="نموذج A">
+  <div class="tw"><table><thead><tr><th>س</th><th>الجواب</th><th>لماذا</th></tr></thead><tbody>
+   <tr><td>1</td><td data-answer><b>b</b> Plus Sub PNumber</td><td data-answer>الدخل <span class="mono">+-+9</span>. <span class="mono">+</span> بعدها <span class="mono">-</span> فلا رقم: Plus. <span class="mono">-</span> بعدها <span class="mono">+</span>: Sub. <span class="mono">+9</span> يطابقه السطر 4 بطول 2: PNumber</td></tr>
+   <tr><td>2</td><td data-answer><b>d</b> كلها خاطئة</td><td data-answer><span class="mono">A</span> حرف واحد، والسطر 7 يحتاج حرفين: Unknown. فالخرج لا يبدأ بـ Identifier. (flex: <span class="mono">Unknown NNumber Plus</span>)</td></tr>
+   <tr><td>3</td><td data-answer><b>a</b> 67.56</td><td data-answer><span class="mono">\.*</span> نقاط بأي عدد، وبعدها <b>رقم واحد</b> فقط. 67.56 فيها رقمان بعد النقطة. 898 و 67.8 و 68...9 كلها تتولد</td></tr>
+   <tr><td>4</td><td data-answer><b>a و d</b></td><td data-answer>الغموض: <span class="mono">12</span> يطابقه السطر 3 والسطر 5 بنفس الطول. نجعل الإشارة <b>إجبارية</b> بالسطر 3 فلا يطابق رقماً بدون إشارة: <span class="mono">[-][0-9]+</span> أو <span class="mono">[-+][0-9]+</span>. الخيار c ما زال يطابق الأرقام بدون إشارة</td></tr>
+   <tr><td>5</td><td data-answer><b>c و d</b></td><td data-answer><span class="mono">5+7+8</span> و <span class="mono">7-8+10</span> فيهما عمليتا جمع/طرح، فلهما شجرتان</td></tr>
+   <tr><td>6</td><td data-answer><b>a</b></td><td data-answer>الأطول أولاً، وإذا لم تنفع (تعادل بالطول) نلجأ لترتيب الأسطر</td></tr>
+   <tr><td>7</td><td data-answer><b>b و c</b> X و Ahmad</td><td data-answer>X حرف واحد. Ahmad فيها أحرف صغيرة</td></tr>
+   <tr><td>8</td><td data-answer><b>b</b> 4*++7</td><td data-answer>بعد <span class="mono">*</span> يجب Factor، و <span class="mono">++7</span> ليس Factor. أما <span class="mono">3++7</span> = 3 + (+7) و <span class="mono">3*-6</span> = 3 * (-6)</td></tr>
+   <tr><td>9</td><td data-answer><b>b</b> خطأ</td><td data-answer>لا يهم الترتيب بين flex و bison</td></tr>
+   <tr><td>10</td><td data-answer><b>a</b> صح</td><td data-answer>gcc يترجم الملفين الناتجين، فيجب أن يأتي بعدهما</td></tr>
+   <tr><td>11</td><td data-answer><b>d</b> كلها خاطئة</td><td data-answer>الدخل <span class="mono">AA+++97?$+89.8</span>. الجزء <span class="mono">+89.8</span>: السطر 4 يأخذ <span class="mono">+89</span> (3 محارف) وهذا أطول من <span class="mono">+</span> وحدها، فيصبح PNumber ثم <span class="mono">.</span> Unknown ثم <span class="mono">8</span> NNumber. flex الحقيقي: <span class="mono">Identifier Plus Plus PNumber Unknown Unknown PNumber Unknown NNumber</span></td></tr></tbody></table></div>
+  <div class="co warn"><span class="t">فخ السؤال 11</span>الخيار c يعطي «Plus Real» بالنهاية، وكأن <span class="mono">+</span> وحدها ثم <span class="mono">89.8</span> Real. هذا يتجاهل الطريق الأطول: من موضع <span class="mono">+</span> السطر 4 يأخذ <span class="mono">+89</span>. إشارة الطالب على الصورة عند c غلط.</div>
+  <div class="co note"><span class="t">زيادة</span>flex يعطي تحذيراً للسطر 6 <span class="mono">[0-9]+</span>: لن يُطبع Int أبداً، لأن السطر 3 يطابق نفس الأرقام بنفس الطول وهو أسبق.</div>
+</section>
+
+<section id="pc" title="نموذج C (الدفعة 24): امتحان" group="نموذج C">
+  <p class="prose">الملفان <span class="mono">testl.l</span> (مفرداتي) و <span class="mono">tesyt.y</span> (قواعدي) لجزء من التعابير الحسابية، خاليان من الأخطاء وتمت ترجمتهما.</p>
+  <pre class="code">testl.l                                   tesyt.y
+1  %{                                     1  %{ #include &lt;stdio.h&gt;
+2  #include "y.tab.h"                     2  %}
+3  %}                                     3  %%
+4  %%                                     4  Start: exp ';' { printf("%d\n", $1); }
+5  "+"   {return 'P'; }                   5   | 'V' 'P' 'V' ';' { printf("Add Variables"); }
+6  "-"   {return 'S'; }                   6   | 'V' 'S' 'V' ';' { printf("Sub Variables"); }
+7  "*"   {return 'M'; }                   7   ;
+8  "/"   {return 'D'; }                   8  exp: 'I' 'M' 'J' { $$ = $1 * $3; }
+9  \n    { }                              9   | 'R' 'M' 'R' { $$ = $1 * $3; }
+10 [\t]* { }                              10  | 'I' 'D' 'I' { $$ = $1 / $3; }
+11 [-+]*[0-9]+ {yylval=atoi(yytext); return 'I';}  11  | 'R' 'D' 'R' { $$ = $1 / $3; }
+12 [-+]?[0-9]+\.[0-9]+ {yylval=atof(yytext);       12  ;
+13                      return 'R'; }     13 %%
+14 [0-9]+ {yylval=atoi(yytext); return 'U';}       14 int main(...) {
+15 [A-Za-z][A-Za-z]* {return 'V'; }       15   yyparse();
+16 ";"   {return ';'; }                   16   return 0;
+17 .     { printf("error %c", *yytext); } 17 }
+18 %%
+19 int yywarp() { return 1; }
+20 int yyerror() { return 1; }</pre>
+  <div class="lab" id="exC"></div>
+  <h3>ماذا يعطي المحلل المفرداتي؟</h3>
+  <p class="prose">هذه نسخة من <span class="mono">testl.l</span> تطبع كل token وقيمة yylval، حتى ترى ما يصل للمحلل القواعدي:</p>
+  <div id="lxC"></div>
+</section>
+
+<section id="pcs" title="نموذج C: الحلول مع السبب" group="نموذج C">
+  <div class="tw"><table><thead><tr><th>س</th><th>الجواب</th><th>لماذا (الـ tokens من flex الحقيقي)</th></tr></thead><tbody>
+   <tr><td>1</td><td data-answer><b>b</b></td><td data-answer><span class="mono">6-5;</span> ← <span class="mono">I(6) I(-5) ;</span>. لا قاعدة <span class="mono">I I</span>، فلا يتعرف عليه قواعدياً</td></tr>
+   <tr><td>2</td><td data-answer><b>c</b> (المفتاح)</td><td data-answer>المقصود: نضيف قاعدة للطرح. لكن انتبه: flex يعطي <span class="mono">I(6) I(-5) R(-3)</span>، بدون أي S. القاعدة c لن تطابق فعلياً. اختر c بالامتحان، لأن a و b و d خطأ أوضح: الإشارة معرّفة والأعداد الحقيقية معرّفة</td></tr>
+   <tr><td>3</td><td data-answer><b>a</b> صح</td><td data-answer>لا يهم ترتيب flex و bison</td></tr>
+   <tr><td>4</td><td data-answer><b>b</b> خطأ</td><td data-answer>gcc يجب أن يكون بعد الاثنين</td></tr>
+   <tr><td>5</td><td data-answer><b>b</b> 15</td><td data-answer><span class="mono">I M I ;</span> ← <span class="mono">$$ = 3*5</span>. (القاعدة مكتوبة <span class="mono">'I' 'M' 'J'</span> بالورقة: غالباً خطأ كتابة والمقصود 'I'. حرفياً لا يوجد token اسمه J، و bison الحقيقي لا يطبع شيئاً)</td></tr>
+   <tr><td>6</td><td data-answer><b>b</b></td><td data-answer><span class="mono">I M R ;</span>: كل المفردات معروفة، لكن لا قاعدة تخلط I مع R</td></tr>
+   <tr><td>7</td><td data-answer><b>b</b></td><td data-answer>35 يطابقه السطر 11 والسطر 14 بنفس الطول، فيُنسب للسطر 11 لأنه <b>أسبق</b> (أولوية الأسطر، لا الطريق الأطول)</td></tr>
+   <tr><td>8</td><td data-answer><b>d</b> كلها صحيحة</td><td data-answer>flex يقبل ملفاً فيه غموض (تحذيرات فقط)، ويحله بالأطول ثم ترتيب الأسطر</td></tr>
+   <tr><td>9</td><td data-answer><b>a</b></td><td data-answer><span class="mono">+79</span> ← السطر 11 (3 محارف أطول من <span class="mono">+</span>). لا توجد <span class="mono">;</span> ولا قاعدة لـ I وحده</td></tr>
+   <tr><td>10</td><td data-answer><b>d</b> كلها خاطئة</td><td data-answer><span class="mono">3.5+++</span> ليس مفردة واحدة: <span class="mono">3.5</span> سطر 12، ثم كل <span class="mono">+</span> لوحدها (السطر 11 يحتاج رقماً بعد الإشارات)</td></tr>
+   <tr><td>11</td><td data-answer><b>c</b></td><td data-answer>bison يقبل نموذجاً غامضاً ويحل الغموض بعمليات shift/reduce</td></tr>
+   <tr><td>12</td><td data-answer><b>c</b></td><td data-answer><span class="mono">ahmad9</span> ← <span class="mono">ahmad</span> سطر 15 (أحرف فقط) و <span class="mono">9</span> سطر 11. <span class="mono">V I</span> لا قاعدة لها</td></tr>
+   <tr><td>13</td><td data-answer><b>d</b> 2</td><td data-answer><span class="mono">R D R ;</span>. yylval من نوع int: 7 و 3، و 7/3 = 2 (والقسمة الحقيقية 7.0/3.5 = 2 أيضاً)</td></tr>
+   <tr><td>14</td><td data-answer><b>b</b></td><td data-answer><span class="mono">V P V ;</span> ← Add Variables</td></tr></tbody></table></div>
+  <div class="co warn"><span class="t">أكبر فخ بالنموذج</span>السطر 11 <span class="mono">[-+]*[0-9]+</span> يأكل الإشارة مع الرقم. كل <span class="mono">-</span> أو <span class="mono">+</span> قبل رقم مباشرة تصير جزءاً من الرقم، ولا يصل token S أو P للمحلل القواعدي.</div>
+</section>
+
+<section id="ideas" title="الأفكار المهمة من الدورتين" group="الخلاصة">
+  <div class="cards"><div class="card"><h4>الإشارة مع الرقم</h4><span class="mono">[-]?[0-9]+</span> و <span class="mono">[-+]*[0-9]+</span>: الإشارة قبل رقم مباشرة تذهب مع الرقم (الأطول).</div>
+   <div class="card"><h4>التعادل = الأسبق</h4>رقم بدون إشارة يطابقه أكثر من سطر بنفس الطول: يفوز الأسبق، والباقي «rule cannot be matched».</div>
+   <div class="card"><h4>عدّ المحارف</h4><span class="mono">\.*[0-9]</span>: نقاط بأي عدد ثم رقم <b>واحد</b>. <span class="mono">[A-Z][A-Z]+</span>: حرفان على الأقل.</div>
+   <div class="card"><h4>tokens ثم قاعدة</h4>اكتب تسلسل الـ tokens، وابحث عنه حرفياً بالقواعد. غير موجود = لا يتعرف عليه.</div>
+   <div class="card"><h4>الأوامر</h4>flex و bison بأي ترتيب، gcc آخر شيء.</div>
+   <div class="card"><h4>الغموض القواعدي</h4>عمليتا + أو - = شجرتان. flex يحل غموضه بقاعدتين، bison بـ shift/reduce.</div></div>
+</section>
+
+<script data>
+const DATA={
+why:[
+ ['كيف تعرف هل يتعرف المحلل القواعدي على عبارة؟','نقطّع العبارة إلى tokens حسب قواعد flex (الأطول ثم الأسبق)، ثم نبحث عن قاعدة قواعدية بنفس تسلسل الـ tokens بالضبط. موجودة: يتعرف وينفذ إجراءها. غير موجودة: لا يتعرف.'],
+ ['لماذا 6-5; لا يتعرف عليه في نموذج C؟','لأن [-+]*[0-9]+ تأخذ -5 كرقم واحد (أطول من - وحدها)، فالـ tokens تصبح I I ; ولا قاعدة لها.'],
+ ['متى تكون القواعد Exp → Exp + Exp | Exp - Exp غامضة؟','عندما تحوي السلسلة عمليتي جمع أو طرح أو أكثر، مثل 5+7+8: لها شجرتان (5+7)+8 و 5+(7+8).'],
+ ['ما ترتيب أوامر الترجمة مع bison؟','bison -d test.y و flex test.l بأي ترتيب، ثم gcc y.tab.c lex.yy.c بعدهما.']],
+quiz:[
+ ['bison','ترتيب تنفيذ الأمرين flex و bison:',['لا يهم','flex أولاً دائماً','bison أولاً دائماً','يجب تنفيذهما معاً'],0,'كل واحد يولد ملف C مستقلاً.'],
+ ['bison','الأمر gcc:',['بعد flex و bison','قبل flex','قبل bison','بأي وقت'],0,'يترجم ملفات C الناتجة عنهما.'],
+ ['bison','`$3` في `exp: \'I\' \'M\' \'I\' { $$ = $1 * $3; }` هو:',['قيمة الـ I الثانية','قيمة M','الناتج','قيمة الـ I الأولى'],0,'العنصر الثالث بالقاعدة.'],
+ ['gram','أي سلسلة لها أكثر من شجرة؟',['`5+7+8`','`3+5*7`','`5*9/4`','`5*9`'],0,'عمليتا جمع.'],
+ ['gram','`4*++7` لا تتولد لأن:',['++7 ليس Factor','الضرب غير معرّف','4 ليس رقماً','القواعد غامضة'],0,'إشارة واحدة فقط قبل Int.'],
+ ['method','بنموذج C، tokens العبارة `6-5;`:',['`I I ;`','`I S I ;`','`U S U ;`','`I S U ;`'],0,'-5 رقم واحد بالأطول.'],
+ ['method','`atof("3.5")` مخزنة في yylval من نوع int تصبح:',['3','3.5','4','0'],0,'التحويل لـ int يحذف الكسر.'],
+ ['pa','نموذج A، `[0-9]+\\.*[0-9]` لا يولد:',['67.56','898','67.8','68...9'],0,'بعد النقاط رقم واحد فقط.'],
+ ['pa','نموذج A، الدخل `+-+9`:',['Plus Sub PNumber','Plus Sub Plus Real','Plus NNumber','Plus Sub Plus NNumber'],0,'+9 بالسطر 4.'],
+ ['pas','نموذج A، لماذا لا يُطبع Int أبداً؟',['السطر 3 يطابق نفس الأرقام بنفس الطول وهو أسبق','لأن Int خطأ','لأن Real أطول دائماً','لأن السطر 8 أسبق'],0,'flex يعطي rule cannot be matched.'],
+ ['pas','نموذج A س11، الجزء `+89.8` يعطي:',['PNumber Unknown NNumber','Plus Real','Plus Int Unknown Int','PNumber Real'],0,'الأطول من موضع +: السطر 4 يأخذ +89.'],
+ ['pc','نموذج C، `35` يُنسب للسطر:',['11 لأنه أسبق','14 لأنه أطول','12','لا يتعرف عليه'],0,'تعادل بالطول.'],
+ ['pc','نموذج C، `X+Y;`:',['Add Variables','Sub Variables','لا يتعرف عليه','error +'],0,'V P V ;'],
+ ['pcs','نموذج C، `7.0/3.5;` يطبع:',['2','2.0','0','لا شيء'],0,'R D R، و 7/3 = 2 بالأعداد الصحيحة.'],
+ ['pcs','نموذج C، `6*3.5;`:',['يتعرف على المفردات لكن لا قاعدة لـ I M R','يطبع 21','يطبع 18','error'],0,'القواعد لا تخلط I و R.'],
+ ['ideas','bison يتعامل مع الغموض:',['يقبله ويحله بـ shift/reduce','يرفضه','يتركه بدون حل','يحله بالطريق الأطول'],0,'الطريق الأطول قاعدة flex.'],
+ ['ideas','`[A-Z][A-Z]+` لا تولد:',['X','SUM','VARIABLE','AB'],0,'حرفان على الأقل.']],
+cards:[['flex و bison','بأي ترتيب، gcc آخراً'],['$$ و $1','قيمة الطرف الأيسر، قيمة أول عنصر'],['غموض Exp+Exp','عمليتا + أو - = شجرتان'],['[-+]*[0-9]+','تأكل الإشارة مع الرقم'],['\\.*[0-9]','نقاط بأي عدد ثم رقم واحد'],['tokens بلا قاعدة','لا يتعرف عليه قواعدياً']]};
+</script>
+
+<script widgets>
+const L4=['a','b','c','d'];
+const PQ=(t,q,opts,r,w,lt=L4)=>{const o=[opts[r],...opts.filter((_,i)=>i!==r)];return{t,q,o,w,lt:lt.slice(0,opts.length),ord:opts.map((_,i)=>i===r?0:i<r?i+1:i)}};
+const C2=['a و b','a و c','a و d','b و c','b و d','c و d'];
+const two=(t,q,opts,right,w)=>{const show=shuffle(C2.filter(x=>x!==right)).slice(0,3).concat(right).sort();return PQ(t,q+`<ol type="a" class="small" dir="ltr" style="text-align:left">${opts.map(x=>`<li>${x}</li>`).join('')}</ol>`,show,show.indexOf(right),w,['1','2','3','4'])};
+const m=s=>`<span class="mono" dir="ltr">${s}</span>`;
+const QA=()=>[
+ PQ('flex','إذا كان الدخل '+m('+-+9')+' فإن الخرج:',['Plus Sub Plus Real','Plus Sub PNumber','Plus NNumber','كل الإجابات خاطئة'],1,'+ ثم - لا يتبعهما رقم، فـ Plus ثم Sub. '+m('+9')+' بالسطر 4: PNumber.'),
+ PQ('flex','إذا كان الدخل '+m('A9+')+' فإن الخرج:',['Identifier Plus','Identifier PNumber','Identifier Real Plus','كل الإجابات السابقة خاطئة'],3,'A حرف واحد: Unknown. الخرج: '+m('Unknown NNumber Plus')),
+ PQ('التعابير','التعبير بالسطر 5 لا يستطيع توليد الرقم:',['67.56','898','67.8','68...9'],0,m('\\.*')+' نقاط بأي عدد، ثم رقم واحد فقط.'),
+ two('الغموض','يوجد غموض بين السطر 3 والسطر 5، ويمكن إلغاؤه بتغيير السطر 3 إلى (إجابتان):',['[-][0-9]+','[0-9]','[-]*[0-9]+','[-+][0-9]+'],'a و d','الإشارة الإجبارية تمنع السطر 3 من مطابقة رقم بدون إشارة. c ما زال يطابقها.'),
+ two('القواعد','النموذج القواعدي فيه غموض، ومن أمثلة السلاسل التي تقبل أكثر من شجرة (إجابتان):',['3+5*7','5*9/4','5+7+8','7-8+10'],'c و d','عمليتا جمع/طرح = شجرتان.'),
+ PQ('الغموض','حل الغموض بالتحليل المفرداتي عن طريق قاعدتين (التطابق الأطول وترتيب الأسطر):',['بينهما أولوية: التطابق الأطول أولاً، وإذا لم تنفع نلجأ لترتيب الأسطر','بينهما أولوية: ترتيب الأسطر أولاً ثم الأطول','لا ترتيب بينهما، يتم اختيار أحدهما لا على التعيين','كل الإجابات السابقة خاطئة'],0,'الطول أقوى من الترتيب.'),
+ two('التعابير','التعبير بالسطر 7 لا يستطيع توليد السلاسل (إجابتان):',['VARIABLE','X','Ahmad','SUM'],'b و c','حرفان كبيران على الأقل.'),
+ PQ('القواعد','النموذج القواعدي لا يستطيع توليد السلسلة:',['3++7','4*++7','3*-6','5*9'],1,m('++7')+' ليس Factor.'),
+ PQ('الأوامر','تنفيذ flex يجب أن يكون قبل bison، ولا تتم الترجمة إذا عكسنا الترتيب:',['صح','خطأ'],1,'لا يهم ترتيبهما.'),
+ PQ('الأوامر','تنفيذ gcc يجب أن يكون بعد flex و bison وإلا لن ينجح:',['صح','خطأ'],0,'يترجم الملفات الناتجة عنهما.'),
+ PQ('flex','إذا كان الدخل '+m('AA+++97?$+89.8')+' فالخرج:',['Identifier Plus Plus NNumber Int Unknown Unknown Plus Real','Identifier Plus Plus Plus Int Unknown Unknown Plus Real','Identifier Plus Plus PNumber Unknown Unknown Plus Real','كل الإجابات السابقة خاطئة'],3,'flex: '+m('Identifier Plus Plus PNumber Unknown Unknown PNumber Unknown NNumber')+'. من موضع + الأخيرة، السطر 4 يأخذ +89.')];
+const QC=()=>[
+ PQ('flex + bison','نتيجة '+m('6-5;')+':',['لا يمكن للتحليل المفرداتي أن يتعرف على إشارة الطرح','لا يتم التعرف عليه لعدم وجود قاعدة لاشتقاقه في الملف القواعدي','يتم التعرف عليه فقط دون طباعة','يتم التعرف عليه وطباعة 1'],1,'tokens: '+m('I I ;')+'. لا قاعدة لها.'),
+ PQ('flex + bison','لإضافة قاعدة لاشتقاق '+m('6-5-3.5;')+' وحساب ناتجه:',['التعبير قابل للاشتقاق ولا داعي لإضافة شيء','يجب إضافة التعرف على إشارة الطرح في التحليل المفرداتي','يمكن إضافة '+m("| 'I' 'S' 'I' 'S' 'R' { $$=$1-$3-$5; }")+' بعد السطر 9','يجب إضافة التعرف على الأعداد الحقيقية أولاً ثم الخيار c'],2,'جواب المفتاح c. حقيقةً flex يعطي '+m('I I R')+' بدون S، فالقاعدة لن تطابق. لكن a و b و d خطأ أوضح.'),
+ PQ('الأوامر','ليس هناك أهمية للترتيب في تنفيذ flex و bison:',['صح','خطأ'],0,'كل واحد مستقل.'),
+ PQ('الأوامر','ليس هناك أهمية للترتيب بين flex و bison و gcc:',['صح','خطأ'],1,'gcc آخراً.'),
+ PQ('flex + bison','نتيجة '+m('3*5;')+':',['لا يتم التعرف عليه لوجود غموض في الملف المفرداتي','يتم التعرف عليه وحساب الناتج وطباعة 15','يتم التعرف عليه فقط دون طباعة','كل الإجابات السابقة خاطئة'],1,m('I M I ;')+' ← 15. (J بالورقة خطأ كتابة)'),
+ PQ('flex + bison','نتيجة '+m('6*3.5;')+':',['لا يمكن التعرف عليه لوجود غموض في الملف القواعدي','يتم التعرف على كافة مفرداته ولكن لا يتم التعرف عليه قواعدياً لعدم وجود قاعدة لاشتقاقه','يتم التعرف عليه فقط دون طباعة','يتم التعرف عليه وطباعة 21'],1,m('I M R ;')+' لا قاعدة.'),
+ PQ('الغموض','العدد 35 في '+m('6*35;')+':',['يتم تفسيره وفق السطر 14','يوجد غموض بين 11 و 14 وينسب للسطر 11 لأنه الأسبق','يوجد غموض بين 11 و 14 وينسب للسطر 11 وفقاً لقاعدة التطابق الأطول','يوجد غموض ولذلك يعطي التحليل المفرداتي خطأ ويتوقف'],1,'نفس الطول، فالأسبق.'),
+ PQ('الغموض','flex تتعامل مع الغموض:',['تقبل ملفاً يحوي غموض','تحله بقاعدتين: التطابق الأطول وأولوية الأسطر','تستخدم الأطول أولاً وإذا لم تنفع أولوية الأسطر','كل الإجابات السابقة صحيحة'],3,'الثلاثة صحيحة.'),
+ PQ('flex + bison','الدخل '+m('+79')+' فقط:',['مفردة واحدة وفق السطر 11، والتحليل القواعدي لا يتعرف عليه','مفردة واحدة وفق السطر 11 ويتعرف عليه القواعدي أيضاً','مفردة واحدة وفق السطر 14 والقواعدي لا يتعرف عليه','كل الإجابات السابقة خاطئة'],0,'+79 أطول من +. لا ; ولا قاعدة.'),
+ PQ('flex','الجزء '+m('3.5+++')+' من '+m('6*3.5+++')+':',['مفردة واحدة وفق السطر 14','مفردة واحدة وفق السطر 11','مفردة واحدة وفق السطر 12','كل الإجابات السابقة خاطئة'],3,'3.5 ثم + + + منفصلة.'),
+ PQ('bison','bison تتعامل مع الغموض:',['لا تقبل نموذجاً قواعدياً فيه غموض','تقبله وتتركه على حاله','تقبله وتلغي الغموض بعمليات shift/Reduce','كل الإجابات السابقة خاطئة'],2,'shift/reduce.'),
+ PQ('flex + bison','الدخل '+m('ahmad9')+':',['مفردة واحدة وفق السطر 15 وتنفذ العبارة الموافقة','يعطي خطأ لوجود غموض لا يمكن حله','مفردتان: ahmad بالسطر 15 و 9 بالسطر 11، والقواعدي لا يتعرف عليها','كل الإجابات السابقة خاطئة'],2,'السطر 15 أحرف فقط. '+m('V I')+' لا قاعدة.'),
+ PQ('flex + bison','نتيجة '+m('7.0/3.5;')+':',['لا يمكن للتحليل المفرداتي أن يتعرف على أرقام حقيقية','لا يوجد قاعدة لاشتقاق هذا التعبير','يتم التعرف عليه فقط دون طباعة','يتم التعرف عليه وحساب الناتج وطباعة 2'],3,m('R D R ;')+'، 7/3 = 2.'),
+ PQ('flex + bison','نتيجة '+m('X+Y;')+':',['لا يمكن للتحليل المفرداتي أن يتعرف على أحرف','يتم التعرف عليه وطباعة Add Variables','يتم التعرف عليه فقط دون طباعة','كل الإجابات السابقة خاطئة'],1,m('V P V ;'))];
+Exam($('#exA'),{mk:QA,key:'pastA',mins:45,intro:'11 سؤالاً بترتيب الورقة. الأسئلة ذات الإجابتين لها خيارات مدمجة. «تدريب» يصحح بعد كل سؤال.'});
+Exam($('#exC'),{mk:QC,key:'pastC',mins:45,intro:'14 سؤالاً بترتيب الورقة.'});
+LexLab($('#lxA'),{progs:['pastA']});
+LexLab($('#lxC'),{progs:['pastC'],note:'الـ tokens تظهر كمحارف: I رقم صحيح، R حقيقي، M ضرب، D قسمة، P زائد، S ناقص، V متحول. بين القوسين قيمة yylval.'});
+</script>

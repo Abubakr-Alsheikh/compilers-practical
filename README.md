@@ -10,7 +10,10 @@
 | 2 | [التعابير المنتظمة والغموض](https://abubakr-alsheikh.github.io/compilers-practical/practical/2-regex.html) |
 | 3 | [أداة Flex](https://abubakr-alsheikh.github.io/compilers-practical/practical/3-flex.html) |
 
-قبل الامتحان: [الملخص والامتحان التجريبي](https://abubakr-alsheikh.github.io/compilers-practical/exams/practice-exam.html). أسئلته من تأليفنا وليست دورات سابقة.
+قبل الامتحان:
+
+- [الملخص والامتحان التجريبي](https://abubakr-alsheikh.github.io/compilers-practical/exams/practice-exam.html). أسئلته من تأليفنا وليست دورات سابقة.
+- [دورات سابقة محلولة](https://abubakr-alsheikh.github.io/compilers-practical/exams/past-papers.html): 2025-2026 نموذج A، والدفعة 24 نموذج C. كل جواب مفحوص مع flex و bison الحقيقيين.
 
 كل صفحة فيها شرح، ومحاكي Flex تمشي معه خطوة بخطوة، واختبار، وبطاقات حفظ، وقسم للأخطاء الموجودة بالملف الداعم. كل خرج في المحاكي تم فحصه مع flex 2.6.4 الحقيقي. تقدمك يُحفظ في متصفحك فقط.
 
